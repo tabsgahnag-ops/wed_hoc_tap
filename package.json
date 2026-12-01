@@ -1,0 +1,27 @@
+{
+  "name": "thien-bao-vocab-pro-3-backend",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node src/migrate.js",
+    "bootstrap:admin": "node src/bootstrap-admin.js",
+    "migrate:vocabulary": "node src/migrate-vocabulary.js",
+    "migrate:ai": "node src/migrate-ai.js"
+  },
+  "dependencies": {
+    "argon2": "^0.44.0",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "pg": "^8.16.3",
+    "zod": "^4.1.12",
+    "cookie-parser": "^1.4.7",
+    "openai": "^7.65.0"
+  }
+}
