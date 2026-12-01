@@ -1,0 +1,1928 @@
+{
+  "sourceFile": "THIEN_BAO_VOCAB_PRO_2_SMART_LEARNING.html",
+  "sourceKey": "BASE",
+  "recordCount": 192,
+  "sha256": "95cb5dbeaeb8915a8a6cc894d5ccba112f4e1798eb42f29bcd1d77a4480368b9",
+  "rows": [
+    {
+      "id": "legacy-v2-3f68d98bf26f34934076",
+      "unit": 1,
+      "position": 1,
+      "word": "garbage collector",
+      "meaning": "nhân viên dọn vệ sinh",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-e6e5885f59e50c8ff06b",
+      "unit": 1,
+      "position": 2,
+      "word": "get on with",
+      "meaning": "có quan hệ tốt với",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-c05e8b439b40acc25c76",
+      "unit": 1,
+      "position": 3,
+      "word": "hand down",
+      "meaning": "truyền lại",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-04e2d8ca9e68fad9b75d",
+      "unit": 1,
+      "position": 4,
+      "word": "handicraft",
+      "meaning": "sản phẩm thủ công",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-7a29de7baaa57216a07a",
+      "unit": 1,
+      "position": 5,
+      "word": "look around",
+      "meaning": "ngắm nhìn xung quanh",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-350cbc383e07d969b651",
+      "unit": 1,
+      "position": 6,
+      "word": "original",
+      "meaning": "nguyên bản",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-1306cdb537b3ca887255",
+      "unit": 1,
+      "position": 7,
+      "word": "pass down",
+      "meaning": "truyền lại",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-c1dfb5bc62eceda0c39f",
+      "unit": 1,
+      "position": 8,
+      "word": "police officer",
+      "meaning": "công an",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-14bba118f69cd91a1947",
+      "unit": 1,
+      "position": 9,
+      "word": "pottery",
+      "meaning": "đồ gốm",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-a16e342703f10ca1f9c2",
+      "unit": 1,
+      "position": 10,
+      "word": "preserve",
+      "meaning": "bảo tồn",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-d938a6819a5650d29aab",
+      "unit": 1,
+      "position": 11,
+      "word": "run out of",
+      "meaning": "hết, cạn kiệt",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-9e95c5b097e0f316f8ce",
+      "unit": 1,
+      "position": 12,
+      "word": "speciality",
+      "meaning": "đặc sản",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-123baf3be433cbfe5b50",
+      "unit": 1,
+      "position": 13,
+      "word": "suburb",
+      "meaning": "vùng ngoại ô",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-6fa72f03f330c2eae759",
+      "unit": 1,
+      "position": 14,
+      "word": "tourist attraction",
+      "meaning": "điểm du lịch",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-8c59f113eff35b34f3a7",
+      "unit": 2,
+      "position": 1,
+      "word": "bustling",
+      "meaning": "hối hả, nhộn nhịp, náo nhiệt",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-9ca3e72bb8216cbd39c8",
+      "unit": 2,
+      "position": 2,
+      "word": "carry out",
+      "meaning": "tiến hành (nghiên cứu, nhiệm vụ)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-5b301c2a869fb8f606c7",
+      "unit": 2,
+      "position": 3,
+      "word": "come down with",
+      "meaning": "bị ốm (vì bệnh gì)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-38c178eadaaac00ac2a0",
+      "unit": 2,
+      "position": 4,
+      "word": "concrete jungle",
+      "meaning": "rừng bê tông",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-bd7d82db0465b4ec96d8",
+      "unit": 2,
+      "position": 5,
+      "word": "congested",
+      "meaning": "tắc nghẽn (giao thông)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-c7b28c2670942cbd7f71",
+      "unit": 2,
+      "position": 6,
+      "word": "construction site",
+      "meaning": "công trường xây dựng",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-5799629e4ca9deb579b8",
+      "unit": 2,
+      "position": 7,
+      "word": "downtown",
+      "meaning": "khu trung tâm thành phố, thị trấn",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-026a67e34df81d179240",
+      "unit": 2,
+      "position": 8,
+      "word": "get around",
+      "meaning": "đi quanh (khu vực), di chuyển trong thành phố",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-09cd9b9957af674aa43d",
+      "unit": 2,
+      "position": 9,
+      "word": "hang out with",
+      "meaning": "đi chơi (cùng ai)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-04624de757171348dfb7",
+      "unit": 2,
+      "position": 10,
+      "word": "hygiene",
+      "meaning": "vệ sinh, vấn đề vệ sinh",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-d4eec2875b9b4beaf961",
+      "unit": 2,
+      "position": 11,
+      "word": "itchy",
+      "meaning": "ngứa, gây ngứa",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-a2b306b5c61c54f5af1f",
+      "unit": 2,
+      "position": 12,
+      "word": "leftover",
+      "meaning": "thức ăn thừa",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-6a6a0ed798c2356f7035",
+      "unit": 2,
+      "position": 13,
+      "word": "liveable",
+      "meaning": "đáng sống",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-319f1cd7a2dcbac6d554",
+      "unit": 2,
+      "position": 14,
+      "word": "metro",
+      "meaning": "hệ thống tàu điện ngầm",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-b8bb90b6ed1b2e21aeb9",
+      "unit": 2,
+      "position": 15,
+      "word": "pricey",
+      "meaning": "đắt đỏ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-40e0df02d34bcbdf6243",
+      "unit": 2,
+      "position": 16,
+      "word": "process",
+      "meaning": "xử lí",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-bdcf86efce197880e4d1",
+      "unit": 2,
+      "position": 17,
+      "word": "public amenities",
+      "meaning": "những tiện ích công cộng",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-b8a0d110bc8bf09f756a",
+      "unit": 2,
+      "position": 18,
+      "word": "rush hour",
+      "meaning": "giờ cao điểm",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-bc4539e4a3523c43d231",
+      "unit": 2,
+      "position": 19,
+      "word": "sky train",
+      "meaning": "tàu điện trên không",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-4cdf0fb774f57aa55df9",
+      "unit": 2,
+      "position": 20,
+      "word": "tram",
+      "meaning": "xe điện",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-88d558c023f2736064e3",
+      "unit": 2,
+      "position": 21,
+      "word": "underground",
+      "meaning": "(hệ thống) tàu điện ngầm",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-0ba6ddcef116fef1c70f",
+      "unit": 3,
+      "position": 1,
+      "word": "accomplish",
+      "meaning": "hoàn thành, đạt được (mục đích...)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-35888c63408556d2349b",
+      "unit": 3,
+      "position": 2,
+      "word": "additional",
+      "meaning": "thêm, thêm vào",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-4b0f598af5333016a2ad",
+      "unit": 3,
+      "position": 3,
+      "word": "anxiety",
+      "meaning": "nỗi lo, mối băn khoăn, sự lo lắng",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-6b8dd5c0910a9f119c36",
+      "unit": 3,
+      "position": 4,
+      "word": "appropriately",
+      "meaning": "phù hợp, thích đáng",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-071a88fb1a1f6f2f3e16",
+      "unit": 3,
+      "position": 5,
+      "word": "assignment",
+      "meaning": "nhiệm vụ, bài tập dành cho học sinh/sinh viên",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-7764ed5f233109362a91",
+      "unit": 3,
+      "position": 6,
+      "word": "counsellor",
+      "meaning": "cố vấn, người tư vấn",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-a6a22a92f33c3a4f3aad",
+      "unit": 3,
+      "position": 7,
+      "word": "deadline",
+      "meaning": "thời hạn cuối cùng, hạn cuối",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-e5afe772affb6ed8d6e9",
+      "unit": 3,
+      "position": 8,
+      "word": "delay",
+      "meaning": "(làm) chậm trễ, trì hoãn",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-44bcb951bb3f525a7bc5",
+      "unit": 3,
+      "position": 9,
+      "word": "distraction",
+      "meaning": "điều làm sao lãng",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-15b9025217622e545822",
+      "unit": 3,
+      "position": 10,
+      "word": "due date",
+      "meaning": "hạn chót (ngày đến hạn để hoàn thành một việc gì đó)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-0528f07511dc73b0db27",
+      "unit": 3,
+      "position": 11,
+      "word": "fattening",
+      "meaning": "gây béo phì",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-5d2ca304aaddf0340c9c",
+      "unit": 3,
+      "position": 12,
+      "word": "mental",
+      "meaning": "(thuộc) tinh thần, trí tuệ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-3606a44d894c7ce3b306",
+      "unit": 3,
+      "position": 13,
+      "word": "minimise",
+      "meaning": "giảm đến mức tối thiểu",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-4d43865eb52aec083d47",
+      "unit": 3,
+      "position": 14,
+      "word": "mood",
+      "meaning": "tâm trạng",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-290d67437483d86cc6af",
+      "unit": 3,
+      "position": 15,
+      "word": "optimistic",
+      "meaning": "lạc quan",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-61b78b2f39df5d30d1d3",
+      "unit": 3,
+      "position": 16,
+      "word": "physical",
+      "meaning": "(thuộc) cơ thể, thân thể",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-289e2bf894684ab5c6a5",
+      "unit": 4,
+      "position": 1,
+      "word": "ancient",
+      "meaning": "cổ đại, lâu đời",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-708a5c23475115d77186",
+      "unit": 4,
+      "position": 2,
+      "word": "anniversary",
+      "meaning": "ngày kỉ niệm, lễ kỉ niệm",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-a87f96bb4a9dc01dc309",
+      "unit": 4,
+      "position": 3,
+      "word": "barefoot",
+      "meaning": "chân trần",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-cd9a785b879412086742",
+      "unit": 4,
+      "position": 4,
+      "word": "basic",
+      "meaning": "cơ bản",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-7e592e86620e2890ac36",
+      "unit": 4,
+      "position": 5,
+      "word": "castle",
+      "meaning": "lâu đài",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-786fddd9e12f5be893f1",
+      "unit": 4,
+      "position": 6,
+      "word": "communal",
+      "meaning": "dùng chung, thuộc cộng đồng",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-a8ecdcdb0115eb3a8e07",
+      "unit": 4,
+      "position": 7,
+      "word": "complex",
+      "meaning": "khu phức hợp, quần thể",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-1d34fc3ea9b96e5d2c31",
+      "unit": 4,
+      "position": 8,
+      "word": "deep-rooted",
+      "meaning": "lâu đời, ăn sâu bén rễ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-57e8513721fcb3205a98",
+      "unit": 4,
+      "position": 9,
+      "word": "face to face",
+      "meaning": "trực tiếp, trực diện",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-59378291d658468b0a16",
+      "unit": 4,
+      "position": 10,
+      "word": "fish and chips",
+      "meaning": "món cá và khoai tây rán",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-efc51dc8028df195cb37",
+      "unit": 4,
+      "position": 11,
+      "word": "found",
+      "meaning": "thành lập",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-247b3d7b772150464ca1",
+      "unit": 4,
+      "position": 12,
+      "word": "generation",
+      "meaning": "thế hệ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-6183f119ec2aa339bd26",
+      "unit": 4,
+      "position": 13,
+      "word": "monument",
+      "meaning": "tượng đài",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-4adf848c039f2b745987",
+      "unit": 4,
+      "position": 14,
+      "word": "observe",
+      "meaning": "duy trì, tuân theo",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-638c4e209a480e935dd0",
+      "unit": 4,
+      "position": 15,
+      "word": "occupied",
+      "meaning": "có người ở",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-aea15342be546b64401f",
+      "unit": 4,
+      "position": 16,
+      "word": "occupy",
+      "meaning": "chiếm giữ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-5f1f17ca9ed61e6b1184",
+      "unit": 4,
+      "position": 17,
+      "word": "promote",
+      "meaning": "thúc đẩy",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-a73c2de1b76634b3ccf7",
+      "unit": 4,
+      "position": 18,
+      "word": "recognise",
+      "meaning": "công nhận",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-9b041e0d329cf252d52c",
+      "unit": 4,
+      "position": 19,
+      "word": "religious",
+      "meaning": "(thuộc) tôn giáo",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-47ca6a06e9cdf0e717a5",
+      "unit": 4,
+      "position": 20,
+      "word": "structure",
+      "meaning": "cấu trúc",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-4d42057889a2e47b19bc",
+      "unit": 4,
+      "position": 21,
+      "word": "takeaway",
+      "meaning": "đồ ăn bán sẵn (để mang về)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-fcf4ef8913779d9c86ca",
+      "unit": 5,
+      "position": 1,
+      "word": "amazing",
+      "meaning": "ngạc nhiên ở mức đáng ngưỡng mộ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-fc1037f20f27056bc6d7",
+      "unit": 5,
+      "position": 2,
+      "word": "army-like",
+      "meaning": "như trong quân đội",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-df6ab8f89ee061a6b145",
+      "unit": 5,
+      "position": 3,
+      "word": "brilliant",
+      "meaning": "rất ấn tượng, rất thông minh",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-84e7559323aa95daf56a",
+      "unit": 5,
+      "position": 4,
+      "word": "campus",
+      "meaning": "khuôn viên (của một trường học)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-13ddeeee1ce84c9cf48f",
+      "unit": 5,
+      "position": 5,
+      "word": "confidence",
+      "meaning": "niềm tin, sự tin tưởng, sự tự tin",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-880b5192bbaa220b0d7c",
+      "unit": 5,
+      "position": 6,
+      "word": "coral reef",
+      "meaning": "rạn san hô",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-dd170f1baf5ce23784a8",
+      "unit": 5,
+      "position": 7,
+      "word": "eco-tour",
+      "meaning": "du lịch sinh thái",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-ffc7a21e7061a19ef545",
+      "unit": 5,
+      "position": 8,
+      "word": "embarrassing",
+      "meaning": "làm ai bối rối, ngượng ngùng",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-624ad789e1939eb487d8",
+      "unit": 5,
+      "position": 9,
+      "word": "exhilarating",
+      "meaning": "đầy phấn khích",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-813dd095f1aa66ea4fb3",
+      "unit": 5,
+      "position": 10,
+      "word": "experience",
+      "meaning": "sự trải nghiệm",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-268d45408ba56ca07f4d",
+      "unit": 5,
+      "position": 11,
+      "word": "explore",
+      "meaning": "khám phá, tìm tòi và học hỏi",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-9b0455a474cc31dcfa97",
+      "unit": 5,
+      "position": 12,
+      "word": "fauna",
+      "meaning": "tất cả động vật của một khu vực",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-bf9fc612b9c0eb59c098",
+      "unit": 5,
+      "position": 13,
+      "word": "flora",
+      "meaning": "tất cả thực vật của một khu vực",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-1e8452312a09cc41b428",
+      "unit": 5,
+      "position": 14,
+      "word": "lack",
+      "meaning": "thiếu",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-c6d684ed01d7327a4f27",
+      "unit": 5,
+      "position": 15,
+      "word": "learn by rote",
+      "meaning": "học vẹt",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-e7cb79bcf57163a77e85",
+      "unit": 5,
+      "position": 16,
+      "word": "memorable",
+      "meaning": "đáng nhớ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-d6601ff67aa94f460ada",
+      "unit": 5,
+      "position": 17,
+      "word": "performance",
+      "meaning": "buổi biểu diễn",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-7fe68a1841049e38fc6d",
+      "unit": 5,
+      "position": 18,
+      "word": "seabed",
+      "meaning": "đáy biển",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-7166f0636d6d472a772e",
+      "unit": 5,
+      "position": 19,
+      "word": "snorkelling",
+      "meaning": "môn thể thao bơi lặn dưới nước có bộ lặn và ống thở",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-b96de1859c04a4c4c110",
+      "unit": 5,
+      "position": 20,
+      "word": "theme",
+      "meaning": "chủ đề, đề tài",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-fb6a1b66bcba71ed59c9",
+      "unit": 5,
+      "position": 21,
+      "word": "thrilling",
+      "meaning": "rất phấn khích và rất vui",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-8c50b6ae3a7b2a0ff38a",
+      "unit": 5,
+      "position": 22,
+      "word": "touching",
+      "meaning": "gây xúc động, tạo cảm giác đồng cảm",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-5b762ad074344547696f",
+      "unit": 5,
+      "position": 23,
+      "word": "tribal dance",
+      "meaning": "điệu múa của bộ tộc",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-22b9d0ed13d24b0df44a",
+      "unit": 5,
+      "position": 24,
+      "word": "unpleasant",
+      "meaning": "không thoải mái, không vui vẻ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-f8cf932837bb95fdfd01",
+      "unit": 6,
+      "position": 1,
+      "word": "democratic",
+      "meaning": "thuộc dân chủ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-b25f439eb84fa2094500",
+      "unit": 6,
+      "position": 2,
+      "word": "dependent",
+      "meaning": "lệ thuộc vào",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-ef5de02c6b51f5c07f27",
+      "unit": 6,
+      "position": 3,
+      "word": "dye",
+      "meaning": "nhuộm",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-2552828f3610c8df2f51",
+      "unit": 6,
+      "position": 4,
+      "word": "extended",
+      "meaning": "nhiều thế hệ (trong một gia đình)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-0c2f7524d9054a43c052",
+      "unit": 6,
+      "position": 5,
+      "word": "family-oriented",
+      "meaning": "hướng về, coi trọng gia đình",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-7af4236a067d8da7f481",
+      "unit": 6,
+      "position": 6,
+      "word": "gap",
+      "meaning": "khoảng cách",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-dba4d4cd29c1db7b901d",
+      "unit": 6,
+      "position": 7,
+      "word": "generation",
+      "meaning": "thế hệ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-10526773681c24dcde9c",
+      "unit": 6,
+      "position": 8,
+      "word": "household",
+      "meaning": "hộ gia đình",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-634fac0b3b4979969cf4",
+      "unit": 6,
+      "position": 9,
+      "word": "lifestyle",
+      "meaning": "lối sống",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-f405e2ddca3a62486a8f",
+      "unit": 6,
+      "position": 10,
+      "word": "memorise",
+      "meaning": "ghi nhớ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-8fe39f5ab7397a954d68",
+      "unit": 6,
+      "position": 11,
+      "word": "monk",
+      "meaning": "nhà sư",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-ff95df09348d2c20e83c",
+      "unit": 6,
+      "position": 12,
+      "word": "nuclear",
+      "meaning": "hai thế hệ (trong một gia đình)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-fd5945bc9776f11659e0",
+      "unit": 6,
+      "position": 13,
+      "word": "opportunity",
+      "meaning": "cơ hội",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-eb23e3a457bb8c1a44c9",
+      "unit": 6,
+      "position": 14,
+      "word": "popularity",
+      "meaning": "sự phổ biến",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-72263e5cfa8c74b691ef",
+      "unit": 6,
+      "position": 15,
+      "word": "privacy",
+      "meaning": "sự riêng tư",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-a9db41da4cdb94c126a9",
+      "unit": 6,
+      "position": 16,
+      "word": "promise",
+      "meaning": "lời hứa; hứa",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-c7c8deecd12753a96f6d",
+      "unit": 6,
+      "position": 17,
+      "word": "pursue",
+      "meaning": "theo đuổi",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-867a4bc2798f2b40a14d",
+      "unit": 6,
+      "position": 18,
+      "word": "replace",
+      "meaning": "thay thế",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-02eef982d552b82f77e2",
+      "unit": 6,
+      "position": 19,
+      "word": "take notes",
+      "meaning": "ghi chép",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-4ce0c56897f56b0b058a",
+      "unit": 7,
+      "position": 1,
+      "word": "accomplish",
+      "meaning": "đạt được, hoàn thành",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-bf5f37c4c1681f53673f",
+      "unit": 7,
+      "position": 2,
+      "word": "annual",
+      "meaning": "hằng năm",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-5623649f6d225d061306",
+      "unit": 7,
+      "position": 3,
+      "word": "biodiversity",
+      "meaning": "sự đa dạng sinh học",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-54dec57a43aa4f3a67fe",
+      "unit": 7,
+      "position": 4,
+      "word": "coral",
+      "meaning": "san hô",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-255056b5f3024497184b",
+      "unit": 7,
+      "position": 5,
+      "word": "crazy about something",
+      "meaning": "thích mê",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-aa9d2f825635e121c0b5",
+      "unit": 7,
+      "position": 6,
+      "word": "destination",
+      "meaning": "điểm đến",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-bb7437aa16a565604364",
+      "unit": 7,
+      "position": 7,
+      "word": "ecosystem",
+      "meaning": "hệ sinh thái",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-dfe7b4f5c52879c3fb94",
+      "unit": 7,
+      "position": 8,
+      "word": "feature",
+      "meaning": "đặc điểm",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-9ae4e93ff4495627c0ee",
+      "unit": 7,
+      "position": 9,
+      "word": "locate",
+      "meaning": "định vị, đặt ở",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-afc60dfc4b36ee85dbac",
+      "unit": 7,
+      "position": 10,
+      "word": "location",
+      "meaning": "địa điểm, nơi chốn",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-d37484c16236f831d3d6",
+      "unit": 7,
+      "position": 11,
+      "word": "majestic",
+      "meaning": "uy nghi, tráng lệ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-2e1f114b5f69ec1ba94c",
+      "unit": 7,
+      "position": 12,
+      "word": "occur",
+      "meaning": "xảy ra",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-d2a529cd4d1918960c42",
+      "unit": 7,
+      "position": 13,
+      "word": "paradise",
+      "meaning": "thiên đường, nơi đẹp tuyệt trần",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-3517f9f5e2bfe07c5ed3",
+      "unit": 7,
+      "position": 14,
+      "word": "peak",
+      "meaning": "đỉnh, đỉnh núi",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-07c2075caaeefd050e44",
+      "unit": 7,
+      "position": 15,
+      "word": "permission",
+      "meaning": "sự cho phép",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-4f3db500c57c4744ef7d",
+      "unit": 7,
+      "position": 16,
+      "word": "permit",
+      "meaning": "cho phép",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-01c684be5cf7d3cbba71",
+      "unit": 7,
+      "position": 17,
+      "word": "possess",
+      "meaning": "có, sở hữu",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-27649b11a9cc7ee75370",
+      "unit": 7,
+      "position": 18,
+      "word": "support",
+      "meaning": "ủng hộ, giúp đỡ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-80f6071ee3320532bade",
+      "unit": 7,
+      "position": 19,
+      "word": "sustainable",
+      "meaning": "bền vững",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-661f2a20e235e37c9112",
+      "unit": 7,
+      "position": 20,
+      "word": "travel destination",
+      "meaning": "điểm đến du lịch",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-dbcc1cda1631ca21bc1c",
+      "unit": 7,
+      "position": 21,
+      "word": "urgent",
+      "meaning": "gấp, cấp bách",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-5c1d283f6609330d123a",
+      "unit": 8,
+      "position": 1,
+      "word": "agency",
+      "meaning": "hãng (du lịch)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-9e0029c2637fedbd300f",
+      "unit": 8,
+      "position": 2,
+      "word": "agent",
+      "meaning": "nhân viên hãng",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-64402a478d97a39b1c84",
+      "unit": 8,
+      "position": 3,
+      "word": "brochure",
+      "meaning": "quyển quảng cáo (du lịch)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-9fb8c20b877ef1966ca4",
+      "unit": 8,
+      "position": 4,
+      "word": "domestic tourism",
+      "meaning": "du lịch trong nước",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-25d452694083909ebd4e",
+      "unit": 8,
+      "position": 5,
+      "word": "estimate",
+      "meaning": "ước tính",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-9d912e045b2db7288c3d",
+      "unit": 8,
+      "position": 6,
+      "word": "fixed",
+      "meaning": "cố định",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-9cb53d0191568b68ce0e",
+      "unit": 8,
+      "position": 7,
+      "word": "food tourism",
+      "meaning": "du lịch ẩm thực",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-19628776c57a209848ed",
+      "unit": 8,
+      "position": 8,
+      "word": "graveyard",
+      "meaning": "nghĩa địa",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-4fb061d3ace44bdafa94",
+      "unit": 8,
+      "position": 9,
+      "word": "holidaymaker",
+      "meaning": "người đi nghỉ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-12b1ab8b8016d1fdfe2d",
+      "unit": 8,
+      "position": 10,
+      "word": "homestay",
+      "meaning": "nhà trọ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-aa8bcc68b253f474449c",
+      "unit": 8,
+      "position": 11,
+      "word": "hop-on hop-off",
+      "meaning": "(tour) bằng xe buýt có thể lên, xuống tại nhiều điểm",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-532ae6663dac1cf92a7f",
+      "unit": 9,
+      "position": 1,
+      "word": "bilingual",
+      "meaning": "sử dụng được hai ngôn ngữ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-2b06cae2016d4db994fe",
+      "unit": 9,
+      "position": 2,
+      "word": "borrowed word",
+      "meaning": "từ mượn",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-ee23f2a55e2e5f6f15d7",
+      "unit": 9,
+      "position": 3,
+      "word": "concentric",
+      "meaning": "đồng tâm",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-b3b8e1721ce654d6af84",
+      "unit": 9,
+      "position": 4,
+      "word": "consist",
+      "meaning": "bao gồm",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-5655ab3c7c9ae2e5b965",
+      "unit": 9,
+      "position": 5,
+      "word": "copy",
+      "meaning": "chép lại",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-d6786424901b886ee875",
+      "unit": 9,
+      "position": 6,
+      "word": "establish",
+      "meaning": "thành lập",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-0119126f46f5c95fbb93",
+      "unit": 9,
+      "position": 7,
+      "word": "exchange student",
+      "meaning": "học sinh trao đổi",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-75c617a4fd3f0740173e",
+      "unit": 9,
+      "position": 8,
+      "word": "Expanding Circle",
+      "meaning": "vòng tròn mở rộng",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-28d02cb0cca83e7cc9d0",
+      "unit": 9,
+      "position": 9,
+      "word": "first language",
+      "meaning": "ngôn ngữ thứ nhất",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-2beb2821656877cd68b2",
+      "unit": 9,
+      "position": 10,
+      "word": "fluent",
+      "meaning": "trôi chảy, thành thạo",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-6a23ad758b0f10c27f86",
+      "unit": 9,
+      "position": 11,
+      "word": "go over",
+      "meaning": "ôn tập lại",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-19c60bc1a55617680546",
+      "unit": 9,
+      "position": 12,
+      "word": "immigrant",
+      "meaning": "người nhập cư",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-d31d603022b2d0eb7b06",
+      "unit": 9,
+      "position": 13,
+      "word": "Inner Circle",
+      "meaning": "vòng tròn bên trong",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-8ad7ff7bf15809c4ed2b",
+      "unit": 9,
+      "position": 14,
+      "word": "look up",
+      "meaning": "tra (từ điển)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-b4eec47e52870c461031",
+      "unit": 9,
+      "position": 15,
+      "word": "mean",
+      "meaning": "nghĩa là",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-560806af08095f63ae74",
+      "unit": 9,
+      "position": 16,
+      "word": "model",
+      "meaning": "mô hình",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-d41b5c037fe557345efe",
+      "unit": 9,
+      "position": 17,
+      "word": "official language",
+      "meaning": "ngôn ngữ chính thức",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-9a7e0cf29e6947a559b2",
+      "unit": 9,
+      "position": 18,
+      "word": "Outer Circle",
+      "meaning": "vòng tròn bên ngoài",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-d59ea18558ffe8bb589e",
+      "unit": 9,
+      "position": 19,
+      "word": "pick up",
+      "meaning": "học (ngôn ngữ tự nhiên)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-8aaed9864446d3948e24",
+      "unit": 9,
+      "position": 20,
+      "word": "propose",
+      "meaning": "đề xuất",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-0817baf8e8799e2506fd",
+      "unit": 9,
+      "position": 21,
+      "word": "second language",
+      "meaning": "ngôn ngữ thứ hai",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-989c1ec719f437924b85",
+      "unit": 9,
+      "position": 22,
+      "word": "standard",
+      "meaning": "chuẩn mực",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-76e0ff0238c89b774ed5",
+      "unit": 9,
+      "position": 23,
+      "word": "translate",
+      "meaning": "dịch",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-6580e290b770193afa50",
+      "unit": 10,
+      "position": 1,
+      "word": "affect",
+      "meaning": "gây ảnh hưởng",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-9ee4ee00d4d28440df25",
+      "unit": 10,
+      "position": 2,
+      "word": "appreciate",
+      "meaning": "đánh giá cao",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-922d84cf5201fe4f5344",
+      "unit": 10,
+      "position": 3,
+      "word": "climate change",
+      "meaning": "biến đổi khí hậu",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-bb169ff2535580270698",
+      "unit": 10,
+      "position": 4,
+      "word": "droppings",
+      "meaning": "phân (động vật)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-01adece09696baa51a86",
+      "unit": 10,
+      "position": 5,
+      "word": "essential",
+      "meaning": "vô cùng quan trọng",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-38f157af759a8aa3df9a",
+      "unit": 10,
+      "position": 6,
+      "word": "ecological balance",
+      "meaning": "cân bằng sinh thái",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-3967f84d503d3bc21f41",
+      "unit": 10,
+      "position": 7,
+      "word": "fascinating",
+      "meaning": "rất thú vị và hấp dẫn",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-a39018c14796a1baf7d2",
+      "unit": 10,
+      "position": 8,
+      "word": "fertiliser",
+      "meaning": "phân bón",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-0d51803da347b0a20b53",
+      "unit": 10,
+      "position": 9,
+      "word": "food chain",
+      "meaning": "chuỗi thức ăn",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-4b2d570d45c554a9290a",
+      "unit": 10,
+      "position": 10,
+      "word": "grassland",
+      "meaning": "khu vực đồng cỏ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-50d5b0b0330c187d225a",
+      "unit": 10,
+      "position": 11,
+      "word": "habitat",
+      "meaning": "môi trường sống của động thực vật",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-6dccb9b36a9dc6322908",
+      "unit": 10,
+      "position": 12,
+      "word": "harm",
+      "meaning": "làm hại",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-b60ee9406879b9fd88b2",
+      "unit": 10,
+      "position": 13,
+      "word": "landform",
+      "meaning": "dạng địa hình, địa mạo",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-05a39a9d0532df552089",
+      "unit": 10,
+      "position": 14,
+      "word": "nature reserve",
+      "meaning": "khu bảo tồn thiên nhiên",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-ba290b9b752a4b76a5e8",
+      "unit": 10,
+      "position": 15,
+      "word": "observe",
+      "meaning": "quan sát, chú ý",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-b7f1365b9c0832c2e653",
+      "unit": 10,
+      "position": 16,
+      "word": "orbit",
+      "meaning": "quay quanh quỹ đạo",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-cc0e47d46b1e1bdc2c9e",
+      "unit": 10,
+      "position": 17,
+      "word": "outer space",
+      "meaning": "ngoài vũ trụ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-0fba43618166cae27a49",
+      "unit": 10,
+      "position": 18,
+      "word": "pesticide",
+      "meaning": "thuốc diệt cỏ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-a21650795bedfe4c4dd2",
+      "unit": 10,
+      "position": 19,
+      "word": "pole",
+      "meaning": "cực (bắc/nam)",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-cf0241f936fbe24fc08c",
+      "unit": 10,
+      "position": 20,
+      "word": "preserve",
+      "meaning": "bảo tồn",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-17b9b44f70528136bfd2",
+      "unit": 10,
+      "position": 21,
+      "word": "threat",
+      "meaning": "nỗi đe doạ",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    },
+    {
+      "id": "legacy-v2-eb66df44f60a64d7ebe5",
+      "unit": 10,
+      "position": 22,
+      "word": "vital",
+      "meaning": "quan trọng mức sống còn",
+      "ipa": null,
+      "example": null,
+      "source": "v2-original"
+    }
+  ]
+}
