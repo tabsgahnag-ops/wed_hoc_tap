@@ -38,7 +38,7 @@ app.post('/api/v1/auth/register', registerLimit, async (req,res,next) => {
     if (!config.ALLOW_PUBLIC_REGISTRATION) return res.status(403).json({ error:'registration_disabled' });
     const input = registerSchema.parse(req.body);
     const hash = await hashPassword(input.password);
-    const result = await pool.query('INSERT INTO app_user(email,display_name,password_hash,role) VALUES($1,$2,$3,'STUDENT') RETURNING id', [input.email,input.displayName,hash]);
+    const result = await pool.query("INSERT INTO app_user(email,display_name,password_hash,role) VALUES($1,$2,$3,'STUDENT') RETURNING id", [input.email,input.displayName,hash]);
     await createSession(result.rows[0].id,req,res);
     res.status(201).json({ user: await publicUser(result.rows[0].id) });
   } catch(e) { if (e.code === '23505') return res.status(409).json({ error:'account_already_exists' }); next(e); }
@@ -125,3 +125,4 @@ app.use((err,_req,res,_next)=>{if(err instanceof z.ZodError)return res.status(40
 const server=app.listen(config.PORT,'0.0.0.0',()=>console.log(`Vocab Pro web app and API listening on ${config.PORT}`));
 async function shutdown(){server.close(async()=>{await pool.end();process.exit(0)});setTimeout(()=>process.exit(1),10_000).unref()}
 process.on('SIGINT',shutdown);process.on('SIGTERM',shutdown);
+
