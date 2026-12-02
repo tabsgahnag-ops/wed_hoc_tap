@@ -90,8 +90,8 @@ function availableUnits(){return [...new Set([...Object.keys(BASE),...Object.key
 function unitWordList(u){return all().filter(function(w){return Number(w.unit)===Number(u)})}
 function unitRunnerPage(){
  const g=runner3d,target=g&&g.words[g.targetIndex];
- const prompt=target?'Nhặt từ có nghĩa: <b>'+esc(target.meaning)+'</b>':'Bấm Bắt đầu để vào đường chạy!';
- const intro=!g?'<button id="runnerStart">▶ Bắt đầu chạy</button><p>Đổi làn để nhặt đúng từ tiếng Anh theo nghĩa đang hiện. Né từ khác!</p>':'';
+ const prompt=target?'Câu '+(g.targetIndex+1)+'/'+g.words.length+' · Chạy vào làn có từ mang nghĩa: <b>'+esc(target.meaning)+'</b>':'Bấm Bắt đầu để vào đường chạy!';
+ const intro=!g?'<button id="runnerStart">▶ Bắt đầu chạy</button><p>Mỗi lượt 10 câu, nhịp chạy vừa phải. Đổi làn để nhặt từ đúng, né từ nhiễu.</p>':'';
  const lane=g?['◦','◦','◦'].map(function(x,i){return i===g.lane?'●':x}).join(' '):'◦ ● ◦';
  return [
   '<section class="panel runner-shell">',
@@ -100,6 +100,7 @@ function unitRunnerPage(){
   '<div class="runner-target" id="runnerTarget">'+prompt+'</div></div>',
   '<div class="runner-stage"><canvas id="runnerCanvas" aria-label="Đường chạy game 3D"></canvas><div class="runner-intro" id="runnerIntro">'+intro+'</div><div class="runner-touch-controls"><button class="runner-control-btn" aria-label="Chạy sang làn trái" data-runner-move="-1">⬅</button><div class="runner-lane-dots" id="runnerLane">'+lane+'</div><button class="runner-control-btn" aria-label="Chạy sang làn phải" data-runner-move="1">➡</button></div></div>',
   '<div class="runner-hud" id="runnerHud" '+(g&&g.running?'':'hidden')+'>',
+  '<span id="runnerProgress">Câu '+(g?Math.min(g.targetIndex+1,g.words.length):1)+'/'+(g?g.words.length:10)+'</span>',
   '<span id="runnerScore">⭐ '+(g?g.score:0)+'</span>',
   '<span id="runnerLives">❤️ '+(g?g.lives:3)+'</span>',
   '<span id="runnerCombo">🔥 Chuỗi '+(g?g.combo:0)+'</span>',
@@ -223,19 +224,21 @@ function drawMemory(){let g=gameState;$('app').innerHTML=`<section class="panel"
 function memoryPick(i){let g=gameState;if(g.opened.includes(i)||g.matched.includes(i))return;g.opened.push(i);if(g.opened.length===2){g.moves++;let [a,b]=g.opened;if(g.cards[a].id===g.cards[b].id&&g.cards[a].side!==g.cards[b].side){g.matched.push(a,b);g.opened=[];if(g.matched.length===g.cards.length){stopTimers();let sec=Math.floor((Date.now()-g.start)/1000);addXP(20,'memory:'+Date.now());S.history.push({at:Date.now(),type:'Memory Match',moves:g.moves,seconds:sec});save();alert(`Hoàn thành trong ${g.moves} lượt, ${sec} giây!`);go('games');return}}else{drawMemory();setTimeout(()=>{g.opened=[];drawMemory()},750);return}}drawMemory()}
 function runnerStop(){if(runner3d)runner3d.running=false;if(runnerFrameId){cancelAnimationFrame(runnerFrameId);runnerFrameId=0}}
 function runnerStart(){
- const canvas=$('runnerCanvas'),words=shuffle(unitWordList(unitSelected)).slice(0,Math.min(12,unitWordList(unitSelected).length));
+ const canvas=$('runnerCanvas'),words=shuffle(unitWordList(unitSelected)).slice(0,Math.min(10,unitWordList(unitSelected).length));
  if(!canvas||!words.length)return;
  runner3d={unit:unitSelected,words:words,targetIndex:0,lane:1,tokens:[],score:0,lives:3,combo:0,misses:0,running:true,last:performance.now(),nextAt:0,message:'Chạy nào!'};
- game='Word Runner 3D';$('runnerIntro').innerHTML='';$('runnerHud').hidden=false;runnerSpawnWave();runnerFrameId=requestAnimationFrame(runnerFrame);
+ game='Word Runner 3D';$('runnerIntro').innerHTML='';$('runnerHud').hidden=false;
+ const target=$('runnerTarget'),progress=$('runnerProgress');if(target)target.innerHTML='Câu 1/'+words.length+' · Chạy vào làn có từ mang nghĩa: <b>'+esc(words[0].meaning)+'</b>';if(progress)progress.textContent='Câu 1/'+words.length;
+ runnerSpawnWave();runnerFrameId=requestAnimationFrame(runnerFrame);
 }
 function runnerMove(delta){if(!runner3d||!runner3d.running)return;runner3d.lane=Math.max(0,Math.min(2,runner3d.lane+delta));const lane=$('runnerLane');if(lane)lane.textContent=['◦ ','◦ ','◦ '].map((x,i)=>i===runner3d.lane?'● ':x).join('');}
 function runnerSpawnWave(){const g=runner3d;if(!g||!g.running||g.targetIndex>=g.words.length)return;const target=g.words[g.targetIndex],others=shuffle(unitWordList(g.unit).filter(w=>w.word!==target.word)).slice(0,2);while(others.length<2)others.push({word:'',meaning:'',unit:g.unit});const lanes=shuffle([0,1,2]);g.tokens=[{word:target.word,correct:true,lane:lanes[0],z:0},...others.map((w,i)=>({word:w.word,correct:false,lane:lanes[i+1],z:0}))];g.waveResolved=false;}
 function runnerResolve(hit){const g=runner3d;if(!g||!g.running||g.waveResolved)return;g.waveResolved=true;const target=g.words[g.targetIndex];g.tokens=[];
  if(hit){g.score+=10;g.combo++;S.correct=(S.correct||0)+1;S.known=[...new Set([...(S.known||[]),target.word])];S.weak=(S.weak||[]).filter(w=>w!==target.word);const p=(S.unitGames||{})[g.unit];if(p)p.correct=(p.correct||0)+1;addXP(2,'runner3d:'+g.unit+':'+Date.now()+':'+g.targetIndex);g.targetIndex++;g.message='✨ Nhặt đúng! +10 điểm';dailyActivity();}
- else{g.lives--;g.misses++;g.combo=0;S.wrong=(S.wrong||[]).concat(target.word);S.weak=[...new Set([...(S.weak||[]),target.word])];const p=(S.unitGames||{})[g.unit];if(p)p.wrong=(p.wrong||0)+1;g.message='💥 Trượt rồi — thử nhặt từ tiếp theo!';}
- save();const score=$('runnerScore'),lives=$('runnerLives'),combo=$('runnerCombo'),msg=$('runnerMsg'),prompt=$('runnerTarget');if(score)score.textContent='⭐ '+g.score;if(lives)lives.textContent='❤️ '+g.lives;if(combo)combo.textContent='🔥 Chuỗi '+g.combo;if(msg)msg.textContent=g.message;
+ else{g.lives--;g.misses++;g.combo=0;S.wrong=(S.wrong||[]).concat(target.word);S.weak=[...new Set([...(S.weak||[]),target.word])];const p=(S.unitGames||{})[g.unit];if(p)p.wrong=(p.wrong||0)+1;g.message='💥 Trượt rồi — câu vẫn giữ nguyên, thử làn khác!';}
+ save();const score=$('runnerScore'),lives=$('runnerLives'),combo=$('runnerCombo'),msg=$('runnerMsg'),prompt=$('runnerTarget'),progress=$('runnerProgress');if(score)score.textContent='⭐ '+g.score;if(lives)lives.textContent='❤️ '+g.lives;if(combo)combo.textContent='🔥 Chuỗi '+g.combo;if(msg)msg.textContent=g.message;if(progress)progress.textContent='Câu '+Math.min(g.targetIndex+1,g.words.length)+'/'+g.words.length;
  if(g.lives<=0||g.targetIndex>=g.words.length){runnerFinish();return}
- if(hit&&prompt)prompt.innerHTML='Nhặt từ có nghĩa: <b>'+esc(g.words[g.targetIndex].meaning)+'</b>';
+ if(hit&&prompt)prompt.innerHTML='Câu '+(g.targetIndex+1)+'/'+g.words.length+' · Chạy vào làn có từ mang nghĩa: <b>'+esc(g.words[g.targetIndex].meaning)+'</b>';
  g.nextAt=performance.now()+650;
 }
 function runnerFinish(){const g=runner3d;if(!g)return;g.running=false;if(runnerFrameId){cancelAnimationFrame(runnerFrameId);runnerFrameId=0}unitGameState.correct=g.targetIndex;unitGameState.wrong=g.misses;unitGameState.finished=true;unitGameMode='result';save();render();}
@@ -245,7 +248,7 @@ function runnerFrame(now){const g=runner3d,canvas=$('runnerCanvas');if(!g||!g.ru
  ctx.strokeStyle='#fff9b8';ctx.lineWidth=3;for(let k=1;k<3;k++){const xTop=cx-topHalf+2*topHalf*k/3,xBot=cx-botHalf+2*botHalf*k/3;ctx.beginPath();ctx.moveTo(xTop,hy);ctx.lineTo(xBot,H);ctx.stroke()}
  const scroll=(now*.00035)%1;ctx.strokeStyle='#d5e6e1';ctx.lineWidth=3;for(let i=0;i<10;i++){let z=((i/10+scroll)%1),y=hy+(H-hy)*z*z,half=topHalf+(botHalf-topHalf)*z;ctx.beginPath();ctx.moveTo(cx-half,y);ctx.lineTo(cx+half,y);ctx.stroke()}
  if(!g.tokens.length&&now>=g.nextAt&&g.targetIndex<g.words.length)runnerSpawnWave();
- for(const t of g.tokens)t.z+=dt*.34;let hit=false;for(const t of g.tokens){if(t.z>=.89&&t.lane===g.lane){runnerResolve(t.correct);hit=true;break}}if(!hit){g.tokens=g.tokens.filter(t=>t.z<1.06);if(!g.tokens.length&&!g.waveResolved)runnerResolve(false)}
+ for(const t of g.tokens)t.z+=dt*.26;let hit=false;for(const t of g.tokens){if(t.z>=.89&&t.lane===g.lane){runnerResolve(t.correct);hit=true;break}}if(!hit){g.tokens=g.tokens.filter(t=>t.z<1.06);if(!g.tokens.length&&!g.waveResolved)runnerResolve(false)}
  for(const t of g.tokens){const z=t.z,y=hy+(H*.83-hy)*z*z,half=topHalf+(botHalf-topHalf)*z*z,x=cx-half+2*half*(t.lane+.5)/3,size=24+z*49,boxW=Math.min(W*.36,size*1.75);ctx.save();ctx.shadowColor='#06233966';ctx.shadowBlur=12*z;ctx.shadowOffsetY=6*z;ctx.fillStyle='#fff';ctx.strokeStyle='#6784aa';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-boxW/2,y-size/2,boxW,size,Math.min(12,size*.18));ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle='#172747';ctx.font='bold '+Math.max(10,Math.min(16,9+z*8))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t.word||'✨',x,y,boxW-8);ctx.restore()}
  const px=cx-botHalf+2*botHalf*(g.lane+.5)/3,py=H*.82,bob=Math.sin(now*.012)*4;ctx.fillStyle='#14354e66';ctx.beginPath();ctx.ellipse(px,py+20,W*.055,9,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#183b56';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(px-8,py+4+bob);ctx.lineTo(px-14,py+17);ctx.moveTo(px+8,py+4+bob);ctx.lineTo(px+14,py+17);ctx.stroke();ctx.fillStyle='#6258df';ctx.beginPath();ctx.roundRect(px-18,py-26+bob,36,34,10);ctx.fill();ctx.fillStyle='#ffd5ad';ctx.beginPath();ctx.arc(px,py-34+bob,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#243559';ctx.fillRect(px-11,py-49+bob,22,5);ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText('TB',px,py-8+bob);
  runnerFrameId=requestAnimationFrame(runnerFrame);
