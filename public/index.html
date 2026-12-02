@@ -225,6 +225,17 @@ async function askTutor(){let out=$('tutorOutput'),consent=$('tutorConsent'),pro
 function aiTutor(){return `<section class="panel"><h2>🤖 AI English Tutor</h2><div class="notice">AI được gọi qua backend; tính năng chỉ hoạt động khi máy chủ đã bật và cấu hình. Không có API key trong trình duyệt.</div><p>Không nhập email, số điện thoại, địa chỉ, trường học, mật khẩu hoặc thông tin riêng tư. Câu hỏi sẽ được gửi tới nhà cung cấp AI cấu hình trên máy chủ; trên gói Gemini miễn phí, nội dung có thể được dùng để cải thiện dịch vụ. Người dưới 18 tuổi chỉ dùng khi đã có sự cho phép phù hợp của phụ huynh/người giám hộ.</p>${accountStatus.user?`<p>Xin chào ${esc(accountStatus.user.displayName)} · ${esc(accountStatus.user.role)}</p>`:`<div class="notice">${accountStatus.error?esc(accountStatus.error):'Hãy đăng nhập để dùng gia sư AI.'} <button class="ghost" data-go="account">Mở Tài khoản</button></div>`}<label for="tutorMode">Chế độ</label><select class="field" id="tutorMode"><option value="vocabulary">Từ vựng</option><option value="grammar">Ngữ pháp</option><option value="writing">Luyện viết</option><option value="conversation">Hội thoại bằng văn bản</option><option value="quiz">Tạo / giải thích câu hỏi</option></select><label for="tutorPrompt">Câu hỏi</label><textarea class="field" id="tutorPrompt" rows="4" maxlength="3000" placeholder="Ví dụ: Giải thích sự khác nhau giữa ‘borrow’ và ‘lend’."></textarea><label><input type="checkbox" id="tutorConsent"> Tôi hiểu câu hỏi sẽ được gửi đến dịch vụ AI bên ngoài; không gửi thông tin cá nhân.</label><div class="row" style="margin-top:10px"><button id="askTutor" ${aiSending?'disabled':''}>Gửi câu hỏi</button><button class="ghost" data-go="learn">Tra từ trong kho</button></div><div id="tutorOutput" class="notice" aria-live="polite" style="white-space:pre-wrap">Phản hồi sẽ hiện tại đây và không được lưu vào lịch sử.</div></section>`}
 function render(){nav();document.body.classList.toggle('dark',S.theme==='dark');let f={home,learn,flash,review,quiz:quizPage,games,stats,tutor:aiTutor,account:accountPage,admin:adminPage};$('app').innerHTML=(f[page]||home)();if(page==='learn')filterWords();if(page==='admin'&&['SUPER_ADMIN','ADMIN'].includes(accountStatus.user?.role)&&!adminLoaded[adminTabName]&&!adminLoading)adminLoad(adminTabName)}
 document.addEventListener('click',e=>{let t=e.target.closest('button,[data-go],#flipCard');if(!t)return;
+if(t.dataset.unitSelect){unitSelected=+t.dataset.unitSelect;unitGameMode='';unitGameState={};render();return}
+if(t.dataset.unitMode){startUnitGame(t.dataset.unitMode);return}
+if(t.dataset.unitBack){if(t.dataset.unitBack==='units'){unitSelected=0;unitGameMode='';unitGameState={}}else{unitGameMode=''}render();return}
+if(t.id==='legacyToggle'){legacyGamesOpen=!legacyGamesOpen;render();return}
+if(t.dataset.unitAnswer!==undefined){unitAnswer(+t.dataset.unitAnswer);return}
+if(t.dataset.matchSide){unitMatchPick(t.dataset.matchSide,+t.dataset.matchIndex);return}
+if(t.id==='unitFillSubmit'){unitAnswer('fill');return}
+if(t.id==='reviewReveal'){unitGameState.revealed=true;render();return}
+if(t.id==='reviewRemember'){unitReviewRate(true);return}
+if(t.id==='reviewAgain'){unitReviewRate(false);return}
+if(t.id==='unitReplay'){startUnitGame(unitGameState.mode);return}
 if(t.dataset.go){go(t.dataset.go);return}
 if(t.id==='checkAccount'){checkAccount();return}
 if(t.id==='accountLogin'){accountAction('login');return}
@@ -280,6 +291,6 @@ if(t.id==='resetData'){if(confirm('Xóa tiến độ học trên thiết bị? H
 });
 document.addEventListener('change',e=>{if(e.target.id==='unitPick'){unit=+e.target.value;idx=0;flip=false;render()}if(e.target.id==='userSearch'&&e.key==='Enter'){}});
 document.addEventListener('input',e=>{if(e.target.id==='search')filterWords()});
-document.addEventListener('keydown',e=>{if(game==='Word Snake'&&e.key==='Enter'&&$('snakeAnswer'))arcadeAnswer($('snakeAnswer').value.trim());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)&&['Fly Words','Word Dash'].includes(game)){e.preventDefault();arcadeMove(e.key.slice(5).toLowerCase())}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='unitFillAnswer')unitAnswer('fill');if(game==='Word Snake'&&e.key==='Enter'&&$('snakeAnswer'))arcadeAnswer($('snakeAnswer').value.trim());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)&&['Fly Words','Word Dash'].includes(game)){e.preventDefault();arcadeMove(e.key.slice(5).toLowerCase())}});
 render();loadCustomWords();
 </script></body></html>
