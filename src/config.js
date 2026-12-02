@@ -8,8 +8,11 @@ const schema = z.object({
   COOKIE_SECURE: z.string().default('false').transform(v => v === 'true'),
   ALLOW_PUBLIC_REGISTRATION: z.string().default('false').transform(v => v === 'true'),
   TRUST_PROXY: z.string().regex(/^(0|[1-9][0-9]*)$/).default('0'),
+  AI_PROVIDER: z.enum(['openai','gemini']).default('openai'),
   OPENAI_API_KEY: z.string().min(1).optional(),
   OPENAI_MODEL: z.string().min(1).default('gpt-6.2-astra'),
+  GEMINI_API_KEY: z.string().min(1).optional(),
+  GEMINI_MODEL: z.string().min(1).default('gemini-3.1-flash-lite'),
   AI_DAILY_LIMIT: z.coerce.number().int().min(1).max(100).default(10),
   AI_ENABLED: z.string().default('false').transform(v => v === 'true')
 });
