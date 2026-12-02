@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "start": "node src/server.js",
+    "start": "node src/migrate-admin-content.js && node src/server.js",
     "migrate": "node src/migrate.js",
     "bootstrap:admin": "node src/bootstrap-admin.js",
     "migrate:vocabulary": "node src/migrate-vocabulary.js",
