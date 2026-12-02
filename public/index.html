@@ -340,47 +340,89 @@ function grammarUnits(){return [
 {prompt:'My teacher, ___ lives near the park, cycles to school.',options:['who','that','whose'],answer:0,why:'Mệnh đề không xác định nói thêm về người; dùng who.'}]}
 ]}
 ]}
+function grammarSentence(topic){
+ const text=String(topic.example||'').split('·')[0].trim();
+ const tokens=text.match(/[A-Za-z0-9’'-]+[,.!?]?/g)||[];
+ return {text:text,tokens:tokens};
+}
+function grammarModeStart(unitNumber,topicId,mode){
+ const unit=grammarUnits().find(function(u){return u.unit===unitNumber}),topic=unit&&unit.topics.find(function(t){return t.id===topicId});
+ if(!topic)return;
+ const sentence=grammarSentence(topic);
+ grammarSession={unit:unitNumber,topicId:topicId,mode:mode,index:0,score:0,answered:false,feedback:'',finished:false,order:shuffle((topic.questions[0].options||[]).map(function(_,i){return i})),orderTokens:shuffle(sentence.tokens.slice())};
+}
+function grammarNormalize(value){return String(value||'').toLocaleLowerCase('vi').replace(/[.,!?;:]/g,'').replace(/\s+/g,' ').trim()}
 function grammarPage(){
  const units=grammarUnits(),s=grammarSession;
  if(!grammarUnitSelected){
-  return '<section class="panel"><h2>📘 Ngữ pháp theo Unit</h2><p class="muted">Chọn Unit 1–10 để xem đúng chủ điểm trong Tiếng Anh 9 Global Success.</p><div class="grid">'+units.map(function(u){let p=Object.keys(S.grammarProgress||{}).filter(function(k){return k.indexOf('u'+u.unit+'_')===0}).reduce(function(a,k){let x=S.grammarProgress[k];a.attempts+=x.attempts||0;a.correct+=x.correct||0;return a},{attempts:0,correct:0});return '<button class="metric" data-grammar-unit="'+u.unit+'"><b>Unit '+u.unit+' · '+esc(u.title)+'</b><small>'+u.topics.length+' chủ điểm ngữ pháp</small><small>Đã luyện '+p.attempts+' câu · '+p.correct+' đúng</small></button>'}).join('')+'</div></section>';
+  return '<section class="panel"><h2>📘 Trang Ngữ pháp</h2><p class="muted">Chọn Unit 1–10 để học lý thuyết và luyện từng dạng bài riêng.</p><div class="grid">'+units.map(function(u){let p=Object.keys(S.grammarProgress||{}).filter(function(k){return k.indexOf('u'+u.unit+'_')===0}).reduce(function(a,k){let x=S.grammarProgress[k];a.attempts+=x.attempts||0;a.correct+=x.correct||0;return a},{attempts:0,correct:0});return '<button class="metric" data-grammar-unit="'+u.unit+'"><b>Unit '+u.unit+' · '+esc(u.title)+'</b><small>'+u.topics.length+' chủ điểm</small><small>Đã luyện '+p.attempts+' câu · '+p.correct+' đúng</small></button>'}).join('')+'</div></section>';
  }
  const unit=units.find(function(u){return u.unit===grammarUnitSelected});
  if(!unit){grammarUnitSelected=0;grammarSession=null;return grammarPage()}
  if(!s){
-  return '<section class="panel"><button class="ghost" data-grammar-back="units">← Danh sách Unit</button><h2>Unit '+unit.unit+' · '+esc(unit.title)+'</h2><p>Chọn chủ điểm để học quy tắc và làm câu luyện tập.</p><div class="grid">'+unit.topics.map(function(t){let p=(S.grammarProgress||{})['u'+unit.unit+'_'+t.id]||{};return '<button class="metric" data-grammar-topic="'+t.id+'"><b>'+esc(t.title)+'</b><small>'+esc(t.summary)+'</small><small>Đã luyện '+Number(p.attempts||0)+' câu · '+Number(p.correct||0)+' đúng</small></button>'}).join('')+'</div></section>';
+  return '<section class="panel"><button class="ghost" data-grammar-back="units">← Danh sách Unit</button><h2>Unit '+unit.unit+' · '+esc(unit.title)+'</h2><p>Chọn một chủ điểm để mở trang bài học riêng.</p><div class="grid">'+unit.topics.map(function(t){let p=(S.grammarProgress||{})['u'+unit.unit+'_'+t.id]||{},q=Object.keys(S.grammarProgress||{}).filter(function(k){return k.indexOf('u'+unit.unit+'_'+t.id+'_')===0}).reduce(function(a,k){a.attempts+=(S.grammarProgress[k].attempts||0);a.correct+=(S.grammarProgress[k].correct||0);return a},{attempts:0,correct:0});return '<button class="metric" data-grammar-topic="'+t.id+'"><b>'+esc(t.title)+'</b><small>'+esc(t.summary)+'</small><small>Đã luyện '+(Number(p.attempts||0)+q.attempts)+' câu · '+(Number(p.correct||0)+q.correct)+' đúng</small></button>'}).join('')+'</div></section>';
  }
  const topic=unit.topics.find(function(t){return t.id===s.topicId});
  if(!topic){grammarSession=null;return grammarPage()}
- if(s.finished){
-  return '<section class="panel"><button class="ghost" data-grammar-back="topics">← Chủ điểm Unit '+unit.unit+'</button><h2>Kết quả · '+esc(topic.title)+'</h2><div class="grid"><div class="metric">Đúng <b>'+s.score+'/'+topic.questions.length+'</b></div><div class="metric">Kết quả <b>'+Math.round(s.score*100/topic.questions.length)+'%</b></div></div><button id="grammarRetry">Luyện lại</button></section>';
+ const modes=[['lesson','📖 Lý thuyết'],['mc','☑ Chọn đáp án'],['fill','✍️ Điền từ'],['order','🔀 Sắp xếp câu']];
+ const tabs='<div class="tabs grammar-tabs">'+modes.map(function(m){return '<button data-grammar-mode="'+m[0]+'" class="'+(s.mode===m[0]?'active':'')+'">'+m[1]+'</button>'}).join('')+'</div>';
+ const back='<button class="ghost" data-grammar-back="topics">← Các chủ điểm Unit '+unit.unit+'</button>';
+ if(s.mode==='lesson'){
+  return '<section class="panel">'+back+'<h2>Unit '+unit.unit+' · '+esc(topic.title)+'</h2>'+tabs+'<div class="notice"><b>Quy tắc:</b><br>'+esc(topic.rule)+'</div><div class="metric"><b>Ví dụ:</b><br>'+esc(topic.example)+(topic.translation?'<br>'+esc(topic.translation):'')+'</div><h3>Chọn một dạng bài để luyện riêng</h3><div class="grid"><button class="metric" data-grammar-mode="mc"><b>☑ Chọn đáp án</b><small>Luyện phân biệt dạng đúng và sai</small></button><button class="metric" data-grammar-mode="fill"><b>✍️ Điền từ</b><small>Tự nhập đáp án, không có lựa chọn</small></button><button class="metric" data-grammar-mode="order"><b>🔀 Sắp xếp câu</b><small>Sắp từ thành câu theo ví dụ của bài</small></button></div></section>';
  }
- const q=topic.questions[s.index],order=s.order||q.options.map(function(_,i){return i});
- let content='<section class="panel"><button class="ghost" data-grammar-back="topics">← Chủ điểm Unit '+unit.unit+'</button><h2>Unit '+unit.unit+' · '+esc(topic.title)+'</h2><div class="notice"><b>Quy tắc:</b> '+esc(topic.rule)+'</div><div class="metric"><b>Ví dụ:</b> '+esc(topic.example)+(topic.translation?'<br>'+esc(topic.translation):'')+'</div><p>Câu '+(s.index+1)+'/'+topic.questions.length+' · Điểm '+s.score+'</p><h3>'+esc(q.prompt)+'</h3>';
- if(!s.answered)content+='<div class="grid">'+order.map(function(optionIndex){return '<button class="ghost" data-grammar-answer="'+optionIndex+'">'+esc(q.options[optionIndex])+'</button>'}).join('')+'</div>';
- else content+='<div class="notice" aria-live="polite">'+esc(s.feedback)+'</div><button id="grammarNext">'+(s.index+1===topic.questions.length?'Xem kết quả':'Câu tiếp theo')+'</button>';
- return content+'</section>';
+ const total=s.mode==='order'?1:topic.questions.length,typeTitle={mc:'Chọn đáp án',fill:'Điền từ',order:'Sắp xếp câu'}[s.mode]||'Luyện tập';
+ if(s.finished){
+  return '<section class="panel">'+back+'<h2>Kết quả · '+esc(topic.title)+' · '+typeTitle+'</h2>'+tabs+'<div class="grid"><div class="metric">Đúng <b>'+s.score+'/'+total+'</b></div><div class="metric">Kết quả <b>'+Math.round(s.score*100/total)+'%</b></div></div><button id="grammarRetry">Luyện lại dạng này</button></section>';
+ }
+ const q=topic.questions[s.index];let exercise='';
+ if(s.mode==='mc'){
+  const order=s.order||q.options.map(function(_,i){return i});
+  exercise='<h3>'+esc(q.prompt)+'</h3>'+(s.answered?'<div class="notice" aria-live="polite">'+esc(s.feedback)+'</div><button id="grammarNext">'+(s.index+1===total?'Xem kết quả':'Câu tiếp theo')+'</button>':'<div class="answers">'+order.map(function(optionIndex){return '<button data-grammar-answer="'+optionIndex+'">'+esc(q.options[optionIndex])+'</button>'}).join('')+'</div>');
+ }else if(s.mode==='fill'){
+  exercise='<h3>'+esc(q.prompt)+'</h3><p class="muted">Tự nhập đáp án ngắn; đáp án không phân biệt chữ hoa/thường.</p>'+(s.answered?'<div class="notice" aria-live="polite">'+esc(s.feedback)+'</div><button id="grammarNext">'+(s.index+1===total?'Xem kết quả':'Câu tiếp theo')+'</button>':'<input class="field" id="grammarTextAnswer" autocomplete="off" placeholder="Nhập đáp án"><button id="grammarTextSubmit">Kiểm tra</button>');
+ }else{
+  const sentence=grammarSentence(topic);
+  exercise='<h3>Sắp xếp các từ thành câu đúng</h3><div class="notice">'+(s.orderTokens||sentence.tokens).map(function(w){return '<span class="pill">'+esc(w)+'</span>'}).join(' ')+'</div><p class="muted">Dùng ví dụ trong bài để ghép lại câu.</p>'+(s.answered?'<div class="notice" aria-live="polite">'+esc(s.feedback)+'</div><button id="grammarNext">Xem kết quả</button>':'<input class="field" id="grammarTextAnswer" autocomplete="off" placeholder="Gõ lại câu theo đúng thứ tự từ"><button id="grammarTextSubmit">Kiểm tra câu</button>');
+ }
+ return '<section class="panel">'+back+'<h2>Unit '+unit.unit+' · '+esc(topic.title)+'</h2>'+tabs+'<div class="notice"><b>Dạng bài:</b> '+typeTitle+' · Câu '+(s.index+1)+'/'+total+' · Điểm '+s.score+'</div><div class="metric"><b>Gợi nhớ quy tắc:</b> '+esc(topic.rule)+'</div>'+exercise+'</section>';
+}
+function grammarRecord(s,ok){
+ S.grammarProgress=S.grammarProgress||{};
+ const key='u'+s.unit+'_'+s.topicId+(s.mode==='mc'?'':'_'+s.mode);
+ const p=S.grammarProgress[key]||(S.grammarProgress[key]={attempts:0,correct:0});
+ p.attempts++;if(ok)p.correct++;
 }
 function grammarAnswer(index){
- let s=grammarSession;if(!s||s.answered)return;
+ let s=grammarSession;if(!s||s.answered||s.mode!=='mc')return;
  const unit=grammarUnits().find(function(u){return u.unit===s.unit}),topic=unit.topics.find(function(t){return t.id===s.topicId}),q=topic.questions[s.index],ok=index===q.answer;
  s.answered=true;if(ok)s.score++;s.feedback=(ok?'✅ Chính xác. ':'❌ Đáp án đúng: '+q.options[q.answer]+'. ')+q.why;
- S.grammarProgress=S.grammarProgress||{};let key='u'+s.unit+'_'+s.topicId,p=S.grammarProgress[key]||(S.grammarProgress[key]={attempts:0,correct:0});p.attempts++;if(ok)p.correct++;
- save();render();
+ grammarRecord(s,ok);save();render();
+}
+function grammarTextSubmit(){
+ let s=grammarSession;if(!s||s.answered)return;
+ const unit=grammarUnits().find(function(u){return u.unit===s.unit}),topic=unit.topics.find(function(t){return t.id===s.topicId});
+ const expected=s.mode==='order'?grammarSentence(topic).text:topic.questions[s.index].options[topic.questions[s.index].answer];
+ const value=$('grammarTextAnswer')?.value||'',ok=grammarNormalize(value)===grammarNormalize(expected);
+ s.answered=true;if(ok)s.score++;
+ s.feedback=ok?'✅ Chính xác!':(s.mode==='order'?'Câu mẫu: ':'Đáp án: ')+expected;
+ grammarRecord(s,ok);save();render();
 }
 function grammarNext(){
- let s=grammarSession,unit=grammarUnits().find(function(u){return u.unit===s.unit}),topic=unit.topics.find(function(t){return t.id===s.topicId});
- if(s.index+1>=topic.questions.length)s.finished=true;else{s.index++;s.answered=false;s.feedback='';s.order=shuffle(topic.questions[s.index].options.map(function(_,i){return i}))}
+ let s=grammarSession,unit=grammarUnits().find(function(u){return u.unit===s.unit}),topic=unit.topics.find(function(t){return t.id===s.topicId}),total=s.mode==='order'?1:topic.questions.length;
+ if(s.index+1>=total)s.finished=true;
+ else{s.index++;s.answered=false;s.feedback='';s.order=shuffle(topic.questions[s.index].options.map(function(_,i){return i}))}
  render();
 }
 function render(){nav();document.body.classList.toggle('dark',S.theme==='dark');let f={home,learn,flash,review,quiz:quizPage,games,stats,grammar:grammarPage,account:accountPage,admin:adminPage};$('app').innerHTML=(f[page]||home)();if(page==='learn')filterWords();if(page==='admin'&&['SUPER_ADMIN','ADMIN'].includes(accountStatus.user?.role)&&!adminLoaded[adminTabName]&&!adminLoading)adminLoad(adminTabName)}
 document.addEventListener('click',e=>{let t=e.target.closest('button,[data-go],#flipCard');if(!t)return;
 if(t.dataset.grammarUnit){grammarUnitSelected=+t.dataset.grammarUnit;grammarSession=null;render();return}
-if(t.dataset.grammarTopic){let id=t.dataset.grammarTopic,unit=grammarUnits().find(function(u){return u.unit===grammarUnitSelected}),topic=unit.topics.find(function(x){return x.id===id});grammarSession={unit:grammarUnitSelected,topicId:id,index:0,score:0,answered:false,feedback:'',finished:false,order:shuffle(topic.questions[0].options.map(function(_,i){return i}))};render();return}
+if(t.dataset.grammarTopic){grammarModeStart(grammarUnitSelected,t.dataset.grammarTopic,'lesson');render();return}
+if(t.dataset.grammarMode){grammarModeStart(grammarUnitSelected,grammarSession.topicId,t.dataset.grammarMode);render();return}
 if(t.dataset.grammarBack){if(t.dataset.grammarBack==='units')grammarUnitSelected=0;grammarSession=null;render();return}
 if(t.dataset.grammarAnswer!==undefined){grammarAnswer(+t.dataset.grammarAnswer);return}
 if(t.id==='grammarNext'){grammarNext();return}
-if(t.id==='grammarRetry'){let current=grammarSession,unit=current.unit,topicId=current.topicId,lesson=grammarUnits().find(function(u){return u.unit===unit}).topics.find(function(x){return x.id===topicId});grammarSession={unit:unit,topicId:topicId,index:0,score:0,answered:false,feedback:'',finished:false,order:shuffle(lesson.questions[0].options.map(function(_,i){return i}))};render();return}
+if(t.id==='grammarTextSubmit'){grammarTextSubmit();return}
+if(t.id==='grammarRetry'){let current=grammarSession;grammarModeStart(current.unit,current.topicId,current.mode);render();return}
 if(t.dataset.unitSelect){unitSelected=+t.dataset.unitSelect;unitGameMode='';unitGameState={};render();return}
 if(t.dataset.unitMode){startUnitGame(t.dataset.unitMode);return}
 if(t.id==='runnerStart'){runnerStart();return}
@@ -448,6 +490,6 @@ if(t.id==='resetData'){if(confirm('Xóa tiến độ học trên thiết bị? H
 });
 document.addEventListener('change',e=>{if(e.target.id==='unitPick'){unit=+e.target.value;idx=0;flip=false;render()}if(e.target.id==='userSearch'&&e.key==='Enter'){}});
 document.addEventListener('input',e=>{if(e.target.id==='search')filterWords()});
-document.addEventListener('keydown',e=>{if(runner3d&&runner3d.running&&['ArrowLeft','ArrowRight','a','A','d','D'].includes(e.key)){e.preventDefault();runnerMove(['ArrowLeft','a','A'].includes(e.key)?-1:1);return}if(e.key==='Enter'&&e.target.id==='unitFillAnswer')unitAnswer('fill');if(game==='Word Snake'&&e.key==='Enter'&&$('snakeAnswer'))arcadeAnswer($('snakeAnswer').value.trim());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)&&['Fly Words','Word Dash'].includes(game)){e.preventDefault();arcadeMove(e.key.slice(5).toLowerCase())}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='grammarTextAnswer')grammarTextSubmit();if(runner3d&&runner3d.running&&['ArrowLeft','ArrowRight','a','A','d','D'].includes(e.key)){e.preventDefault();runnerMove(['ArrowLeft','a','A'].includes(e.key)?-1:1);return}if(e.key==='Enter'&&e.target.id==='unitFillAnswer')unitAnswer('fill');if(game==='Word Snake'&&e.key==='Enter'&&$('snakeAnswer'))arcadeAnswer($('snakeAnswer').value.trim());if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)&&['Fly Words','Word Dash'].includes(game)){e.preventDefault();arcadeMove(e.key.slice(5).toLowerCase())}});
 render();loadCustomWords();
 </script></body></html>
