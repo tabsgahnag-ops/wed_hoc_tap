@@ -11,7 +11,8 @@
     "migrate": "node src/migrate.js",
     "bootstrap:admin": "node src/bootstrap-admin.js",
     "migrate:vocabulary": "node src/migrate-vocabulary.js",
-    "migrate:ai": "node src/migrate-ai.js"
+    "migrate:ai": "node src/migrate-ai.js",
+    "migrate:admin-content": "node src/migrate-admin-content.js"
   },
   "dependencies": {
     "argon2": "^0.44.0",
