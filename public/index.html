@@ -79,7 +79,7 @@ function answerQuiz(btn){if(quiz.answered)return;let w=quiz.items[quiz.i],t=w.ty
 function legacyGames(){let defs=[['Word Snake','🐍','Điều khiển rắn ăn chữ cái để ghép từ'],['Fly Words','🛩️','Lái máy bay né vật cản và thu đáp án'],['Word Blaster','🚀','Bắn mục tiêu mang đáp án chính xác'],['Word Dash','🏃','Chạy vượt chướng ngại sau câu hỏi'],['Memory Match','🧩','Lật và ghép cặp từ - nghĩa'],['Odd One Out','🔎','Tìm từ khác nhóm, có giải thích'],['Stop the Bus','🚌','Thi đua theo chữ cái và chủ đề'],['Vocab Garden','🌱','Trồng cây bằng hạt giống từ thử thách']];return `<section class="panel"><h2>🎮 Trung tâm trò chơi</h2><p class="muted">Trò chơi sử dụng ngân hàng Unit 1–10 và câu hỏi do Admin thêm.</p><div class="grid">${defs.map(([n,e,d])=>`<div class="metric"><div style="font-size:30px">${e}</div><b>${n}</b><small>${d}</small><button style="margin-top:10px" data-game="${n}">Chơi ngay</button></div>`).join('')}</div></section>`}
 
 function games(){return unitGamesPage()}
-function availableUnits(){return [...new Set(all().map(function(w){return Number(w.unit)}).filter(Number.isFinite))].sort(function(a,b){return a-b})}
+function availableUnits(){return [...new Set([...Object.keys(BASE),...Object.keys(S.custom||{}),...serverAddedWords.map(function(w){return w.unit})].map(Number).filter(Number.isInteger))].sort(function(a,b){return a-b})}
 function unitWordList(u){return all().filter(function(w){return Number(w.unit)===Number(u)})}
 function unitGamesPage(){
  const units=availableUnits(),words=unitWordList(unitSelected),s=unitGameState;
