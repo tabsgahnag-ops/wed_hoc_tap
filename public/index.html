@@ -43,7 +43,7 @@ const BASE={
 const KEY='tb_vocab_pro_2026', VERSION=3, BACKUP_KEY='tb_vocab_pro_backup_before_v3';
 const fresh=()=>({version:VERSION,custom:{},progress:{},xp:0,plays:0,exams:0,correct:0,wrong:[],scores:[],questions:[],garden:{coins:0,level:1,plots:[],seeds:0},streak:0,lastDay:'',games:[],theme:'light',favorites:[],known:[],weak:[],srs:{},history:[],daily:{},goal:10,adminHash:null});
 function safeLoad(){try{const raw=localStorage.getItem(KEY);if(!raw)return fresh();const old=JSON.parse(raw);if(!old||typeof old!=='object'||Array.isArray(old))throw Error('Dữ liệu không đúng định dạng');if((Number(old.version)||0)<VERSION&&!localStorage.getItem(BACKUP_KEY)){try{localStorage.setItem(BACKUP_KEY,raw)}catch(_){storageError='Không tạo được bản sao dự phòng trước nâng cấp; dữ liệu cũ được giữ nguyên.';return {...fresh(),...old,version:Number(old.version)||2}}}return {...fresh(),...old,version:VERSION,custom:old.custom||{},progress:old.progress||{},garden:{...fresh().garden,...(old.garden||{})},favorites:old.favorites||[],known:old.known||[],weak:old.weak||[],srs:old.srs||{},history:old.history||[],daily:old.daily||{}}}catch(e){storageError=e.message;return fresh()}}
-let storageError='',S=safeLoad(),page='home',unit=1,idx=0,flip=false,quiz=null,admin=false,adminTabName='words',game=null,gameTimer=null,quizTimer=null,gameState={},accountStatus={checked:false,loading:false,user:null,error:''},aiSending=false,serverAddedWords=[],adminRemote={items:[],users:[],usage:[],events:[]},adminLoaded={},adminLoading=false;
+let storageError='',S=safeLoad(),page='home',unit=1,idx=0,flip=false,quiz=null,admin=false,adminTabName='words',game=null,gameTimer=null,quizTimer=null,gameState={},accountStatus={checked:false,loading:false,user:null,error:''},aiSending=false,serverAddedWords=[],adminRemote={items:[],users:[],usage:[],events:[]},adminLoaded={},adminLoading=false,unitSelected=0,unitGameMode='',unitGameState={},legacyGamesOpen=false;
 const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){alert('Không thể lưu dữ liệu (có thể bộ nhớ đã đầy). Hãy xuất bản sao lưu.');return false}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -76,7 +76,108 @@ function optionsFor(w,field){return shuffle([w,...shuffle(all().filter(x=>x.word
 function drawQuiz(){if(!quiz)return;let box=$('quizArea');if(quiz.i>=quiz.items.length){clearInterval(quizTimer);let pct=Math.round(quiz.correct/quiz.items.length*100);S.exams++;S.scores.push(pct);S.history.push({at:Date.now(),type:'quiz',score:pct,correct:quiz.correct,wrong:quiz.wrong,seconds:quiz.seconds});addXP(quiz.correct*3,'quiz:'+Date.now());dailyActivity();save();box.innerHTML=`<div class="notice"><h3>🏁 Hoàn thành bài kiểm tra</h3><div class="big">${quiz.correct}/${quiz.items.length} · ${pct}%</div><p>Đúng ${quiz.correct} · Sai ${quiz.wrong} · Thời gian ${quiz.seconds}s</p><button id="retryQuiz">Làm bài mới</button></div>`;return}let w=quiz.items[quiz.i],t=w.type,question='',content='';if(t==='meaning'){question='Chọn nghĩa tiếng Việt';content=`<div class="big">${esc(w.word)}</div><div class="answers">${optionsFor(w,'meaning').map(x=>`<button data-answer="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}else if(t==='word'){question='Chọn từ tiếng Anh';content=`<div class="big">${esc(w.meaning)}</div><div class="answers">${optionsFor(w,'word').map(x=>`<button data-answer="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}else if(t==='listen'){question='Nghe và chọn từ';content=`<button class="ghost" data-speak="${esc(w.word)}">🔊 Nghe phát âm</button><div class="answers">${optionsFor(w,'word').map(x=>`<button data-answer="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}else if(t==='fill'){question='Điền từ còn thiếu';let masked=w.word.replace(/[a-z]/i,'_');content=`<div class="big">${esc(masked)}</div><p>${esc(w.meaning)}</p><input class="field" id="typedAnswer" placeholder="Nhập từ đầy đủ">`}else if(t==='listenwrite'){question='Nghe và viết từ';content=`<button class="ghost" data-speak="${esc(w.word)}">🔊 Nghe lại</button><input class="field" id="typedAnswer" placeholder="Nhập từ bạn nghe được">`}else if(t==='letters'){question='Sắp xếp chữ cái thành từ đúng';content=`<p>${esc(w.meaning)}</p><div class="big">${esc(shuffle(w.word.replace(/\s/g,'').split('')).join(' · '))}</div><input class="field" id="typedAnswer" placeholder="Nhập từ đúng">`}else if(t==='meaningwrite'){question='Tự viết nghĩa tiếng Việt';content=`<div class="big">${esc(w.word)}</div><input class="field" id="typedAnswer" placeholder="Nhập nghĩa tiếng Việt">`}else{question='Tự viết từ tiếng Anh';content=`<div class="big">${esc(w.meaning)}</div><input class="field" id="typedAnswer" placeholder="Nhập từ tiếng Anh">`}
 box.innerHTML=`<hr><div class="progressline"><b>Câu ${quiz.i+1}/${quiz.items.length}</b><span>⏱ <span id="quizTime">${quiz.seconds}s</span></span><span>Điểm ${quiz.correct}</span></div><div class="bar"><span style="width:${quiz.i/quiz.items.length*100}%"></span></div><h3>${question}</h3>${content}<button id="submitAnswer" style="margin-top:9px">${['meaning','word','listen'].includes(t)?'Chọn đáp án':'Kiểm tra đáp án'}</button><div class="feedback" id="quizFeedback"></div><button class="ghost hidden" id="nextQuestion">Câu tiếp theo →</button>`}
 function answerQuiz(btn){if(quiz.answered)return;let w=quiz.items[quiz.i],t=w.type,v=btn?.dataset.answer??$('typedAnswer')?.value?.trim()??'',correct=(t==='meaning'||t==='meaningwrite')?w.meaning:w.word;let ok=t==='meaningwrite'?v.toLocaleLowerCase('vi')===correct.toLocaleLowerCase('vi'):v.toLowerCase().replace(/\s+/g,' ').trim()===correct.toLowerCase().replace(/\s+/g,' ').trim();quiz.answered=true;if(ok){quiz.correct++;S.correct++;addXP(2,'answer:'+Date.now()+':'+quiz.i)}else{quiz.wrong++;S.wrong.push(w.word);if(!S.weak.includes(w.word))S.weak.push(w.word);schedule(w.word,1)}dailyActivity();save();$('quizFeedback').innerHTML=ok?'✅ Chính xác! +2 XP':`❌ Đáp án đúng: <b>${esc(correct)}</b>${w.example?`<br>Ví dụ: ${esc(w.example)}`:''}`;$('submitAnswer').disabled=true;$('nextQuestion').classList.remove('hidden')}
-function games(){let defs=[['Word Snake','🐍','Điều khiển rắn ăn chữ cái để ghép từ'],['Fly Words','🛩️','Lái máy bay né vật cản và thu đáp án'],['Word Blaster','🚀','Bắn mục tiêu mang đáp án chính xác'],['Word Dash','🏃','Chạy vượt chướng ngại sau câu hỏi'],['Memory Match','🧩','Lật và ghép cặp từ - nghĩa'],['Odd One Out','🔎','Tìm từ khác nhóm, có giải thích'],['Stop the Bus','🚌','Thi đua theo chữ cái và chủ đề'],['Vocab Garden','🌱','Trồng cây bằng hạt giống từ thử thách']];return `<section class="panel"><h2>🎮 Trung tâm trò chơi</h2><p class="muted">Trò chơi sử dụng ngân hàng Unit 1–10 và câu hỏi do Admin thêm.</p><div class="grid">${defs.map(([n,e,d])=>`<div class="metric"><div style="font-size:30px">${e}</div><b>${n}</b><small>${d}</small><button style="margin-top:10px" data-game="${n}">Chơi ngay</button></div>`).join('')}</div></section>`}
+function legacyGames(){let defs=[['Word Snake','🐍','Điều khiển rắn ăn chữ cái để ghép từ'],['Fly Words','🛩️','Lái máy bay né vật cản và thu đáp án'],['Word Blaster','🚀','Bắn mục tiêu mang đáp án chính xác'],['Word Dash','🏃','Chạy vượt chướng ngại sau câu hỏi'],['Memory Match','🧩','Lật và ghép cặp từ - nghĩa'],['Odd One Out','🔎','Tìm từ khác nhóm, có giải thích'],['Stop the Bus','🚌','Thi đua theo chữ cái và chủ đề'],['Vocab Garden','🌱','Trồng cây bằng hạt giống từ thử thách']];return `<section class="panel"><h2>🎮 Trung tâm trò chơi</h2><p class="muted">Trò chơi sử dụng ngân hàng Unit 1–10 và câu hỏi do Admin thêm.</p><div class="grid">${defs.map(([n,e,d])=>`<div class="metric"><div style="font-size:30px">${e}</div><b>${n}</b><small>${d}</small><button style="margin-top:10px" data-game="${n}">Chơi ngay</button></div>`).join('')}</div></section>`}
+
+function games(){return unitGamesPage()}
+function availableUnits(){return [...new Set(all().map(function(w){return Number(w.unit)}).filter(Number.isFinite))].sort(function(a,b){return a-b})}
+function unitWordList(u){return all().filter(function(w){return Number(w.unit)===Number(u)})}
+function unitGamesPage(){
+ const units=availableUnits(),words=unitWordList(unitSelected),s=unitGameState;
+ if(!unitSelected){
+  let cards=units.map(function(u){return '<button class="metric" data-unit-select="'+u+'"><b>Unit '+u+'</b><small>'+unitWordList(u).length+' từ</small></button>'}).join('');
+  return '<section class="panel"><h2>🎮 Trò chơi theo Unit</h2><p class="muted">Chọn Unit để luyện riêng các từ trong Unit đó.</p><div class="grid">'+(cards||'<div class="notice">Chưa có Unit trong kho từ.</div>')+'</div><button class="ghost" id="legacyToggle">'+(legacyGamesOpen?'Ẩn':'Mở')+' các trò chơi khác</button>'+(legacyGamesOpen?legacyGames():'')+'</section>';
+ }
+ if(!words.length)return '<section class="panel"><h2>Unit '+unitSelected+'</h2><div class="notice">Unit này chưa có dữ liệu từ vựng.</div><button class="ghost" data-unit-back="units">Quay lại danh sách Unit</button></section>';
+ if(!unitGameMode){
+  let modes=[['match','🔗','Nối từ với nghĩa'],['quiz','🧠','Trắc nghiệm'],['fill','✍️','Điền từ còn thiếu'],['review','📖','Ôn tập từ vựng']];
+  let cards=modes.map(function(m){return '<button class="metric" data-unit-mode="'+m[0]+'"><span>'+m[1]+'</span><br><b>'+m[2]+'</b></button>'}).join('');
+  let p=(S.unitGames||{})[unitSelected]||{};
+  return '<section class="panel"><button class="ghost" data-unit-back="units">← Danh sách Unit</button><h2>Unit '+unitSelected+'</h2><p>'+words.length+' từ vựng</p><div class="grid">'+cards+'</div><h3>Tiến độ riêng</h3><p>'+Number(p.gamesPlayed||0)+' lượt · '+Number(p.correct||0)+' đúng · '+Number(p.wrong||0)+' sai</p></section>';
+ }
+ if(unitGameMode==='result'){
+  let total=(s.correct||0)+(s.wrong||0),score=total?Math.round(s.correct*100/total):0;
+  return '<section class="panel"><h2>🏁 Kết quả · Unit '+unitSelected+'</h2><div class="grid"><div class="metric">Đúng <b>'+s.correct+'</b></div><div class="metric">Sai / cần ôn <b>'+s.wrong+'</b></div><div class="metric">Điểm <b>'+score+'%</b></div></div><button id="unitReplay">Chơi lại</button> <button class="ghost" data-unit-back="modes">Chọn trò chơi khác</button> <button class="ghost" data-unit-back="units">Danh sách Unit</button></section>';
+ }
+ let back='<button class="ghost" data-unit-back="modes">← Chọn trò chơi khác</button>';
+ if(unitGameMode==='match'){
+  let left=s.items.map(function(w,i){return s.matched.includes(i)?'<div class="metric">✓ Đã ghép</div>':'<button class="field" data-match-side="word" data-match-index="'+i+'">'+esc(w.word)+'</button>'}).join('');
+  let right=s.meaningOrder.map(function(i){return s.matched.includes(i)?'<div class="metric">✓ Đã ghép</div>':'<button class="field" data-match-side="meaning" data-match-index="'+i+'">'+esc(s.items[i].meaning)+'</button>'}).join('');
+  return '<section class="panel">'+back+'<h2>Unit '+unitSelected+' · Nối từ với nghĩa</h2><p>Đúng '+s.correct+' · Sai '+s.wrong+'</p><div class="notice" aria-live="polite">'+esc(s.feedback||'Chọn một từ rồi chọn nghĩa tương ứng.')+'</div><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div>'+left+'</div><div>'+right+'</div></div></section>';
+ }
+ if(unitGameMode==='review'){
+  let w=s.items[s.index];
+  return '<section class="panel">'+back+'<h2>Unit '+unitSelected+' · Ôn tập</h2><p>'+(s.index+1)+'/'+s.items.length+' · Đã nhớ '+s.correct+' · Cần ôn '+s.wrong+'</p><div class="metric" style="text-align:center;padding:28px"><h2>'+esc(w.word)+'</h2>'+(w.ipa?'<p>'+esc(w.ipa)+'</p>':'')+(s.revealed?'<p><b>'+esc(w.meaning)+'</b></p>'+(w.example?'<p>'+esc(w.example)+'</p>':''):'')+'</div>'+(s.revealed?'<button id="reviewRemember">Đã nhớ</button> <button class="ghost" id="reviewAgain">Cần ôn thêm</button>':'<button id="reviewReveal">Hiện nghĩa</button>')+'</section>';
+ }
+ let w=s.items[s.index],prompt=unitGameMode==='quiz'?'Chọn nghĩa của từ:':'Nhập từ tiếng Anh có nghĩa:',body='';
+ if(unitGameMode==='quiz')body=s.options.map(function(o,i){return '<button class="ghost field" data-unit-answer="'+i+'">'+esc(o)+'</button>'}).join('');
+ else body='<input id="unitFillAnswer" class="field" placeholder="Nhập từ tiếng Anh" autocomplete="off"><button id="unitFillSubmit">Trả lời</button>';
+ return '<section class="panel">'+back+'<h2>Unit '+unitSelected+' · '+(unitGameMode==='quiz'?'Trắc nghiệm':'Điền từ còn thiếu')+'</h2><p>Câu '+(s.index+1)+'/'+s.items.length+' · Đúng '+s.correct+' · Sai '+s.wrong+'</p><div class="metric" style="text-align:center;padding:24px"><h3>'+prompt+'</h3><b style="font-size:21px">'+esc(unitGameMode==='quiz'?w.word:w.meaning)+'</b>'+(unitGameMode==='fill'&&w.example?'<p>Gợi ý: '+esc(w.example)+'</p>':'')+'</div>'+body+'<div class="notice" aria-live="polite">'+esc(s.feedback||'')+'</div></section>';
+}
+function startUnitGame(mode){
+ let pool=shuffle(unitWordList(unitSelected));
+ if(!pool.length){unitGameMode='';render();return}
+ let items=mode==='match'?pool.slice(0,Math.min(6,pool.length)):pool.slice(0,Math.min(10,pool.length));
+ unitGameMode=mode;
+ unitGameState={unit:unitSelected,mode:mode,items:items,index:0,correct:0,wrong:0,matched:[],meaningOrder:shuffle(items.map(function(_,i){return i})),selectedWord:null,selectedMeaning:null,revealed:false,feedback:'',finished:false,answered:false};
+ if(mode==='quiz')unitSetOptions();
+ S.unitGames=S.unitGames||{};
+ S.unitGames[unitSelected]=S.unitGames[unitSelected]||{gamesPlayed:0,correct:0,wrong:0,reviewKnown:0,reviewNeed:0};
+ S.unitGames[unitSelected].gamesPlayed++;
+ save();render();
+}
+function unitSetOptions(){
+ let s=unitGameState,w=s.items[s.index];
+ let other=unitWordList(s.unit).filter(function(x){return x.word!==w.word}).map(function(x){return x.meaning}).filter(function(m){return m!==w.meaning});
+ s.options=shuffle([w.meaning].concat(shuffle([...new Set(other)]).slice(0,3)));
+}
+function unitRecord(ok){
+ let s=unitGameState;
+ if(ok)s.correct++;else s.wrong++;
+ S.unitGames=S.unitGames||{};
+ S.unitGames[s.unit]=S.unitGames[s.unit]||{gamesPlayed:0,correct:0,wrong:0,reviewKnown:0,reviewNeed:0};
+ if(ok)S.unitGames[s.unit].correct++;else S.unitGames[s.unit].wrong++;
+ save();
+}
+function finishUnitGame(){
+ let s=unitGameState;if(s.finished)return;
+ s.finished=true;
+ if(s.mode!=='review')addXP(Math.max(1,s.correct*2),'unit-game:'+s.unit+':'+Date.now());
+ unitGameMode='result';render();
+}
+function unitAdvance(){
+ let s=unitGameState;
+ if(s.index+1>=s.items.length){finishUnitGame();return}
+ s.index++;s.feedback='';s.answered=false;s.revealed=false;
+ if(s.mode==='quiz')unitSetOptions();
+ render();
+}
+function unitAnswer(choice){
+ let s=unitGameState;if(s.answered)return;
+ let w=s.items[s.index],answer=s.mode==='quiz'?s.options[choice]:$('unitFillAnswer')&&$('unitFillAnswer').value.trim();
+ if(!answer)return;
+ s.answered=true;
+ let ok=s.mode==='quiz'?answer===w.meaning:answer.toLocaleLowerCase()===w.word.toLocaleLowerCase();
+ unitRecord(ok);
+ s.feedback=ok?'✅ Đúng rồi!':'❌ Đáp án: '+(s.mode==='quiz'?w.meaning:w.word);
+ render();setTimeout(unitAdvance,800);
+}
+function unitMatchPick(side,index){
+ let s=unitGameState;
+ if(side==='word')s.selectedWord=index;else s.selectedMeaning=index;
+ if(s.selectedWord===null||s.selectedMeaning===null){render();return}
+ let ok=s.selectedWord===s.selectedMeaning;unitRecord(ok);
+ if(ok){s.matched.push(index);s.feedback='✅ Ghép đúng!'}else{s.feedback='❌ Chưa khớp.'}
+ s.selectedWord=null;s.selectedMeaning=null;render();
+ if(s.matched.length===s.items.length)setTimeout(finishUnitGame,600);
+ else if(!ok)setTimeout(function(){s.feedback='';render()},700);
+}
+function unitReviewRate(remembered){
+ let s=unitGameState,u=S.unitGames[s.unit],word=s.items[s.index].word;
+ if(remembered){unitRecord(true);u.reviewKnown++;S.known=[...new Set([...S.known,word])]}
+ else{unitRecord(false);u.reviewNeed++;if(!S.weak.includes(word))S.weak.push(word)}
+ save();unitAdvance();
+}
+
 function launchGame(n){stopTimers();game=n;S.plays++;save();if(n==='Vocab Garden'){renderGarden();return}if(n==='Stop the Bus'){renderBus();return}if(n==='Odd One Out'){renderOdd();return}if(n==='Memory Match'){renderMemory();return}if(['Word Snake','Fly Words','Word Blaster','Word Dash'].includes(n)){renderArcade(n);return}}
 function renderGarden(){let g=S.garden;$('app').innerHTML=`<section class="panel"><h2>🌻 Vocab Garden</h2><div class="grid"><div class="metric">🪙 Xu <b>${g.coins}</b></div><div class="metric">🌱 Hạt <b>${g.seeds}</b></div><div class="metric">⭐ Cấp vườn <b>${g.level}</b></div></div><p>Trả lời đúng để nhận hạt và xu. Chạm ô đất để trồng hoặc thu hoạch.</p><div class="garden">${Array.from({length:12+Math.min(12,(g.level-1)*3)},(_,i)=>`<button class="plot" data-plot="${i}">${g.plots[i]?'🌳':'🟫'}<small>Ô ${i+1}</small></button>`).join('')}</div><button id="gardenChallenge">🌱 Thử thách nhận hạt</button> <button class="ghost" id="gardenBack">Quay lại</button></section>`}
 function gardenChallenge(){let w=all()[Math.floor(Math.random()*all().length)],v=prompt(`Nhập nghĩa tiếng Việt của: ${w.word}`);if(v===null)return;if(v.trim().toLocaleLowerCase('vi')===w.meaning.trim().toLocaleLowerCase('vi')){S.garden.seeds++;S.garden.coins+=5;addXP(5,'garden:'+Date.now());S.correct++;dailyActivity();alert('Chính xác! +1 hạt, +5 xu, +5 XP')}else{S.wrong.push(w.word);S.weak.push(w.word);alert('Đáp án: '+w.meaning)}save();renderGarden()}
