@@ -83,6 +83,29 @@ function legacyGames(){let defs=[['Word Snake','🐍','Điều khiển rắn ăn
 function games(){return unitGamesPage()}
 function availableUnits(){return [...new Set([...Object.keys(BASE),...Object.keys(S.custom||{}),...serverAddedWords.map(function(w){return w.unit})].map(Number).filter(Number.isInteger))].sort(function(a,b){return a-b})}
 function unitWordList(u){return all().filter(function(w){return Number(w.unit)===Number(u)})}
+function unitRunnerPage(){
+ const g=runner3d,target=g&&g.words[g.targetIndex];
+ const prompt=target?'Nhặt từ có nghĩa: <b>'+esc(target.meaning)+'</b>':'Bấm Bắt đầu để vào đường chạy!';
+ const intro=!g?'<button id="runnerStart">▶ Bắt đầu chạy</button><p>Đổi làn để nhặt đúng từ tiếng Anh theo nghĩa đang hiện. Né từ khác!</p>':'';
+ const lane=g?['◦','◦','◦'].map(function(x,i){return i===g.lane?'●':x}).join(' '):'◦ ● ◦';
+ return [
+  '<section class="panel runner-shell">',
+  '<button class="ghost" data-unit-back="modes">← Quay lại trò chơi</button>',
+  '<div class="runner-head"><div><span class="pill">UNIT '+unitSelected+' · GAME PHỐI CẢNH 3D</span><h2>🏃 Word Runner</h2></div>',
+  '<div class="runner-target" id="runnerTarget">'+prompt+'</div></div>',
+  '<div class="runner-stage"><canvas id="runnerCanvas" aria-label="Đường chạy game 3D"></canvas><div class="runner-intro" id="runnerIntro">'+intro+'</div></div>',
+  '<div class="runner-hud" id="runnerHud" '+(g&&g.running?'':'hidden')+'>',
+  '<span id="runnerScore">⭐ '+(g?g.score:0)+'</span>',
+  '<span id="runnerLives">❤️ '+(g?g.lives:3)+'</span>',
+  '<span id="runnerCombo">🔥 Chuỗi '+(g?g.combo:0)+'</span>',
+  '<span id="runnerMsg">'+(g?esc(g.message):'')+'</span></div>',
+  '<div class="runner-controls"><button class="ghost" data-runner-move="-1">⬅ Đổi trái</button>',
+  '<div class="runner-lane-dots" id="runnerLane">'+lane+'</div>',
+  '<button class="ghost" data-runner-move="1">Đổi phải ➡</button></div>',
+  '<p class="muted runner-help">Máy tính: phím ← → hoặc A / D. Điện thoại: chạm nút đổi làn. Điểm và tiến độ sẽ lưu theo Unit.</p>',
+  '</section>'
+ ].join('');
+}
 function unitGamesPage(){
  const units=availableUnits(),words=unitWordList(unitSelected),s=unitGameState;
  if(!unitSelected){
@@ -101,11 +124,7 @@ function unitGamesPage(){
   return '<section class="panel"><h2>🏁 Kết quả · Unit '+unitSelected+'</h2><div class="grid"><div class="metric">Đúng <b>'+s.correct+'</b></div><div class="metric">Sai / cần ôn <b>'+s.wrong+'</b></div><div class="metric">Điểm <b>'+score+'%</b></div></div><button id="unitReplay">Chơi lại</button> <button class="ghost" data-unit-back="modes">Chọn trò chơi khác</button> <button class="ghost" data-unit-back="units">Danh sách Unit</button></section>';
  }
 
- if(unitGameMode==='runner3d'){
-  let g=runner3d,target=g&&g.words[g.targetIndex%g.words.length];
-  return '<section class="panel runner-shell"><button class="ghost" data-unit-back="modes">← Quay lại trò chơi</button><div class="runner-head"><div><span class="pill">UNIT '+unitSelected+' · GAME PHỐI CẢNH 3D</span><h2>🏃 Word Runner</h2></div><div class="runner-target" id="runnerTarget">'+(target?'Nhặt từ có nghĩa: <b>'+esc(target.meaning)+'</b>':'Bấm Bắt đầu để vào đường chạy!')+'</div></div><div class="runner-stage"><canvas id="runnerCanvas" aria-label="Đường chạy game 3D"></canvas><div class="runner-intro" id="runnerIntro">'+(!g?'<button id="runnerStart">▶ Bắt đầu chạy</button><p>Đổi làn để nhặt đúng từ tiếng Anh theo nghĩa đang hiện. Né từ khác!</p>':'')+'</div></div><div class="runner-hud" id="runnerHud" '+(g&&g.running?'':'hidden')+'><span id="runnerScore">⭐ '+(g?g.score:0)+'</span><span id="runnerLives">❤️ '+(g?g.lives:3)+'</span><span id="runnerCombo">🔥 Chuỗi '+(g?g.combo:0)+'</span><span id="runnerMsg">'+(g?esc(g.message):'')</span></div><div class="runner-controls"><button class="ghost" data-runner-move="-1">⬅ Đổi trái</button><div class="runner-lane-dots" id="runnerLane">'+(g?'◦ '.repeat(g.lane)+'● ◦ '.repeat(2-g.lane):'◦ ● ◦')+'</div><button class="ghost" data-runner-move="1">Đổi phải ➡</button></div><p class="muted runner-help">Máy tính: phím ← → hoặc A / D. Điện thoại: chạm nút đổi làn. Điểm và tiến độ sẽ lưu theo Unit.</p></section>';
- }
-
+ if(unitGameMode==='runner3d')return unitRunnerPage();
  let back='<button class="ghost" data-unit-back="modes">← Chọn trò chơi khác</button>';
  if(unitGameMode==='match'){
   let left=s.items.map(function(w,i){return s.matched.includes(i)?'<div class="metric">✓ Đã ghép</div>':'<button class="field unit-match-option" style="outline:'+(s.selectedWord===i?'3px solid var(--accent)':'none')+'" data-match-side="word" data-match-index="'+i+'">'+esc(w.word)+'</button>'}).join('');
