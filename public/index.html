@@ -85,14 +85,14 @@ function unitGamesPage(){
  const units=availableUnits(),words=unitWordList(unitSelected),s=unitGameState;
  if(!unitSelected){
   let cards=units.map(function(u){return '<button class="metric" data-unit-select="'+u+'"><b>Unit '+u+'</b><small>'+unitWordList(u).length+' từ</small></button>'}).join('');
-  return '<section class="panel"><h2>🎮 Trò chơi theo Unit</h2><p class="muted">Chọn Unit để luyện riêng các từ trong Unit đó.</p><div class="grid">'+(cards||'<div class="notice">Chưa có Unit trong kho từ.</div>')+'</div><button class="ghost" id="legacyToggle">'+(legacyGamesOpen?'Ẩn':'Mở')+' các trò chơi khác</button>'+(legacyGamesOpen?legacyGames():'')+'</section>';
+  return '<section class="panel"><h2>🎮 Trò chơi theo Unit</h2><p class="muted">Chọn Unit để luyện riêng các từ trong Unit đó.</p><div class="grid">'+(cards||'<div class="notice">Chưa có Unit trong kho từ.</div>')+'</div></section>';
  }
  if(!words.length)return '<section class="panel"><h2>Unit '+unitSelected+'</h2><div class="notice">Unit này chưa có dữ liệu từ vựng.</div><button class="ghost" data-unit-back="units">Quay lại danh sách Unit</button></section>';
  if(!unitGameMode){
   let modes=[['match','🔗','Nối từ với nghĩa'],['quiz','🧠','Trắc nghiệm'],['fill','✍️','Điền từ còn thiếu'],['review','📖','Ôn tập từ vựng']];
   let cards=modes.map(function(m){return '<button class="metric" data-unit-mode="'+m[0]+'"><span>'+m[1]+'</span><br><b>'+m[2]+'</b></button>'}).join('');
   let p=(S.unitGames||{})[unitSelected]||{};
-  return '<section class="panel"><button class="ghost" data-unit-back="units">← Danh sách Unit</button><h2>Unit '+unitSelected+'</h2><p>'+words.length+' từ vựng</p><div class="grid">'+cards+'</div><h3>Tiến độ riêng</h3><p>'+Number(p.gamesPlayed||0)+' lượt · '+Number(p.correct||0)+' đúng · '+Number(p.wrong||0)+' sai</p></section>';
+  return '<section class="panel"><button class="ghost" data-unit-back="units">← Danh sách Unit</button><h2>Unit '+unitSelected+'</h2><p>'+words.length+' từ vựng</p><div class="grid">'+cards+'</div><h3>Tiến độ riêng</h3><p>'+Number(p.gamesPlayed||0)+' lượt · '+Number(p.correct||0)+' đúng · '+Number(p.wrong||0)+' sai</p><button class="ghost" id="legacyToggle">'+(legacyGamesOpen?'Ẩn':'Mở')+' các trò chơi khác cho Unit này</button>'+(legacyGamesOpen?legacyGames():'')+'</section>';
  }
  if(unitGameMode==='result'){
   let total=(s.correct||0)+(s.wrong||0),score=total?Math.round(s.correct*100/total):0;
