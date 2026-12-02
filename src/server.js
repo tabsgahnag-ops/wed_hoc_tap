@@ -63,6 +63,7 @@ app.get('/api/v1/auth/sessions', requireAuth, async (req,res,next) => {
 app.delete('/api/v1/auth/sessions/:id', requireAuth, async (req,res,next) => {
   try { const r=await pool.query('UPDATE user_session SET revoked_at=now() WHERE id=$1 AND user_id=$2 AND revoked_at IS NULL RETURNING id',[req.params.id,req.user.id]); if(!r.rowCount)return res.sendStatus(404);if(req.params.id===req.user.sessionId){res.clearCookie(COOKIE_NAME,{...cookieOptions,maxAge:undefined})}res.sendStatus(204); } catch(e){next(e)}
 });
+app.get('/api/v1/vocabulary/custom',async(_req,res,next)=>{try{const r=await pool.query('SELECT id::text,unit,word,meaning_vi AS meaning,ipa,example_en AS example,true AS custom FROM admin_vocabulary_word WHERE archived_at IS NULL ORDER BY unit,word');res.json({items:r.rows})}catch(e){next(e)}});
 const vocabularyQuery=z.object({unit:z.coerce.number().int().min(1).max(10).optional(),search:z.string().trim().min(1).max(100).optional(),limit:z.coerce.number().int().min(1).max(200).default(50),offset:z.coerce.number().int().min(0).default(0)});
 app.get('/api/v1/vocabulary', async (req,res,next) => {
   try {
