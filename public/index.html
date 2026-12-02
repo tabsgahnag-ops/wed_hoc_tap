@@ -100,8 +100,8 @@ function unitGamesPage(){
  }
  let back='<button class="ghost" data-unit-back="modes">← Chọn trò chơi khác</button>';
  if(unitGameMode==='match'){
-  let left=s.items.map(function(w,i){return s.matched.includes(i)?'<div class="metric">✓ Đã ghép</div>':'<button class="field" data-match-side="word" data-match-index="'+i+'">'+esc(w.word)+'</button>'}).join('');
-  let right=s.meaningOrder.map(function(i){return s.matched.includes(i)?'<div class="metric">✓ Đã ghép</div>':'<button class="field" data-match-side="meaning" data-match-index="'+i+'">'+esc(s.items[i].meaning)+'</button>'}).join('');
+  let left=s.items.map(function(w,i){return s.matched.includes(i)?'<div class="metric">✓ Đã ghép</div>':'<button class="field" style="outline:'+(s.selectedWord===i?'3px solid var(--accent)':'none')+'" data-match-side="word" data-match-index="'+i+'">'+esc(w.word)+'</button>'}).join('');
+  let right=s.meaningOrder.map(function(i){return s.matched.includes(i)?'<div class="metric">✓ Đã ghép</div>':'<button class="field" style="outline:'+(s.selectedMeaning===i?'3px solid var(--accent)':'none')+'" data-match-side="meaning" data-match-index="'+i+'">'+esc(s.items[i].meaning)+'</button>'}).join('');
   return '<section class="panel">'+back+'<h2>Unit '+unitSelected+' · Nối từ với nghĩa</h2><p>Đúng '+s.correct+' · Sai '+s.wrong+'</p><div class="notice" aria-live="polite">'+esc(s.feedback||'Chọn một từ rồi chọn nghĩa tương ứng.')+'</div><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div>'+left+'</div><div>'+right+'</div></div></section>';
  }
  if(unitGameMode==='review'){
