@@ -47,7 +47,7 @@ let storageError='',S=safeLoad(),page='home',unit=1,idx=0,flip=false,quiz=null,a
 const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){alert('Không thể lưu dữ liệu (có thể bộ nhớ đã đầy). Hãy xuất bản sao lưu.');return false}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function all(){let a=[];for(let u=1;u<=10;u++)[...(BASE[u]||[]),...(S.custom[u]||[])].forEach((w,i)=>a.push({word:w[0],meaning:w[1],ipa:w[2]||'',example:w[3]||'',unit:u,custom:i>=(BASE[u]||[]).length}));serverAddedWords.forEach(w=>a.push({word:w.word,meaning:w.meaning,ipa:w.ipa||'',example:w.example||'',unit:+w.unit,custom:true}));return a}
+function all(){let a=[],units=new Set([...Object.keys(BASE),...Object.keys(S.custom||{}),...serverAddedWords.map(w=>w.unit)].map(Number).filter(Number.isInteger));[...units].sort((x,y)=>x-y).forEach(u=>[...(BASE[u]||[]),...(S.custom[u]||[])].forEach((w,i)=>a.push({word:w[0],meaning:w[1],ipa:w[2]||'',example:w[3]||'',unit:u,custom:i>=(BASE[u]||[]).length})));serverAddedWords.forEach(w=>a.push({word:w.word,meaning:w.meaning,ipa:w.ipa||'',example:w.example||'',unit:+w.unit,custom:true}));return a}
 function words(){return all().filter(w=>w.unit===unit)}
 function getWord(w){return all().find(x=>x.word===w)}
 function nav(){let items=[['home','Trang chủ'],['learn','Kho từ'],['flash','Flashcard'],['review','Ôn tập SRS'],['quiz','Kiểm tra'],['games','Trò chơi'],['stats','Thống kê'],['tutor','AI Tutor'],['account','Tài khoản'],['admin','Admin']];if(!['SUPER_ADMIN','ADMIN'].includes(accountStatus.user?.role))items=items.filter(([k])=>k!=='admin');$('nav').innerHTML=items.map(([k,v])=>`<button class="${page===k?'active':''}" data-go="${k}">${v}</button>`).join('')}
@@ -141,7 +141,7 @@ function unitRecord(ok){
 function finishUnitGame(){
  let s=unitGameState;if(s.finished)return;
  s.finished=true;
- if(s.mode!=='review')addXP(Math.max(1,s.correct*2),'unit-game:'+s.unit+':'+Date.now());
+ if(s.mode!=='review'&&s.correct>0)addXP(s.correct*2,'unit-game:'+s.unit+':'+Date.now());
  unitGameMode='result';render();
 }
 function unitAdvance(){
