@@ -30,7 +30,7 @@ Use an actively supported Node.js LTS release (22 or 24 at the time this package
 5. Run `npm run migrate:vocabulary` once to import the verified, immutable v2 catalog.
 6. Run `npm run migrate:ai` to create the AI usage quota table.
 7. Create the first administrator in a controlled shell by setting `BOOTSTRAP_EMAIL`, `BOOTSTRAP_PASSWORD` (16+ characters), and optionally `BOOTSTRAP_NAME`, then run `npm run bootstrap:admin`. Clear the password environment variable immediately after.
-8. Set `AI_ENABLED=true` only after AI safety/privacy review, guardian permission flows for minors, and provider-side spending limits are ready. Put a fresh `OPENAI_API_KEY` in `.env` or the host's secret manager; never enter it in the HTML.
+8. For Google Gemini, set `AI_PROVIDER=gemini` and put `GEMINI_API_KEY` only in the backend environment/secret manager. The default model is `gemini-3.1-flash-lite`; `GEMINI_MODEL` is optional unless you want another supported model. Set `AI_ENABLED=true` only after AI safety/privacy review, guardian permission flows for minors, and provider-side spending limits are ready. Never enter the key in the HTML or share it in chat.
 9. Start with `npm start`. The app opens at `http://localhost:3000/`; on a host, set `APP_ORIGIN` to the exact HTTPS address given to the service and `COOKIE_SECURE=true`. Keep the database private. Configure `TRUST_PROXY=1` only when exactly one trusted proxy is in front.
 
 ## Render deployment outline
@@ -49,7 +49,8 @@ Render services and database plans have different limits and may have costs; che
 All routes are same-origin under `/api/v1`.
 
 - `GET /health`
-- `POST /ai/tutor` (signed-in account; `{mode,prompt}`; requires `OPENAI_API_KEY`)
+- `POST /ai/tutor` (signed-in account; `{mode,prompt}`; requires the selected provider's server-side key, e.g. `GEMINI_API_KEY` when `AI_PROVIDER=gemini`)
+- `POST /admin/ai-connection-check` (Admin/Super Admin; makes a small real Gemini request and reports safe configuration/status details without returning the key)
 - `GET /vocabulary?unit=1&search=...&limit=50&offset=0` (public, read-only)
 - `GET /vocabulary/:id` (public, read-only)
 - `POST /auth/register` with `{email,password,displayName}` (requires explicit registration enablement)
@@ -67,7 +68,7 @@ Mutating requests require the exact configured `Origin` header. Browser clients 
 
 No email verification, password recovery, invitation delivery, teacher classroom endpoints, progress/XP endpoints, data export/delete workflow, frontend integration, distributed rate limiter, or production deployment is included. Because learner accounts can belong to minors, add a reviewed data-retention and account-deletion policy before collecting real learner data. The current limiter uses process memory and must be replaced with a shared store before running multiple API instances. Admin user search and locks are operational but require product-specific review before public rollout. This package is a foundation, not a production launch approval.
 
-AI requires both `OPENAI_API_KEY` and `AI_ENABLED=true`; otherwise the endpoint returns a clear disabled/configuration status. `AI_DAILY_LIMIT` defaults to 10 requests per account/day; each prompt is capped at 3,000 characters and each answer at 600 output tokens. Requests count against the quota even if the provider is unavailable. Input and output moderation are enabled. The model request sets `store:false` and the app does not save prompts or answers, but prompts are still sent to OpenAI; review provider terms, retention settings, and privacy obligations before enabling AI for learners. OpenAI's [under-18 guidance](https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance) calls for age-appropriate disclosures, filters, and additional safeguards.
+AI requires a key for the selected provider and `AI_ENABLED=true` for learner requests. With `AI_PROVIDER=gemini`, the backend reads `GEMINI_API_KEY` and uses the Gemini OpenAI-compatible endpoint; `GEMINI_MODEL` defaults to `gemini-3.1-flash-lite`. The Admin AI tab has a connection check that makes a small real request to Gemini (and may count toward provider usage); it works even while learner AI is disabled. `AI_DAILY_LIMIT` defaults to 10 requests per account/day; each prompt is capped at 3,000 characters and each answer at 600 output tokens. Requests count against the quota even if the provider is unavailable. Gemini's built-in safety filters are used; prompts are sent to Google, so review provider terms, privacy settings, and guardian permissions before enabling AI for learners. See Google's [OpenAI compatibility guide](https://ai.google.dev/gemini-api/docs/openai) and [model list](https://ai.google.dev/gemini-api/docs/models).
 
 For learners under 18, obtain parent/guardian permission and complete the product's privacy/safety review before enabling the proxy. The endpoint rejects obvious email addresses and phone numbers, but this is not complete personal-data detection. Create a project-scoped, restricted API key; put it only in the backend secret store, never in HTML, source control, or chat. Set provider-side spend alerts/limits because per-account quotas do not cap total organization spend. ChatGPT subscriptions and API billing are separate.
 

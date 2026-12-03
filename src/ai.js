@@ -21,8 +21,28 @@ const modeGuidance={
 const tutorInstructions='You are a careful English tutor for a learning app used by teenagers. Keep content age-appropriate, kind, and focused on English learning. Do not ask for or repeat personal details (full name, address, school, phone, passwords, or private contact information). Do not claim certainty when unsure; say what needs checking. Do not make medical, legal, or other high-stakes judgments. If a user appears in immediate danger, respond briefly and encourage them to contact a trusted adult or local emergency support. Reply in Vietnamese when requested; otherwise use clear, simple English with Vietnamese explanations when helpful. Pronunciation cannot be assessed from text.';
 const containsContactInfo=text=>/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(text)||/\+?\d[\d .()\-]{7,}\d/.test(text);
 
+export async function testAIConnection(){
+  const provider=config.AI_PROVIDER,model=provider==='gemini'?config.GEMINI_MODEL:config.OPENAI_MODEL;
+  const key=provider==='gemini'?config.GEMINI_API_KEY:config.OPENAI_API_KEY;
+  const result={provider,model,keyPresent:Boolean(key),aiEnabled:config.AI_ENABLED};
+  if(provider!=='gemini')return {...result,ok:false,error:'wrong_provider',message:'Render đang chọn AI_PROVIDER khác gemini.'};
+  if(!key)return {...result,ok:false,error:'missing_api_key',message:'Render chưa có GEMINI_API_KEY; thêm key vào Environment rồi khởi động lại dịch vụ.'};
+  try{
+    const response=await client.chat.completions.create({model:config.GEMINI_MODEL,reasoning_effort:'minimal',messages:[{role:'user',content:'Reply with only the word OK.'}]});
+    if(!response.choices?.[0]?.message?.content?.trim())return {...result,ok:false,error:'empty_response',message:'Gemini nhận yêu cầu nhưng không trả nội dung.'};
+    return {...result,ok:true,message:'Đã nhận phản hồi thật từ Gemini.'};
+  }catch(e){
+    const status=Number(e?.status)||0;
+    const error=status===401?'invalid_api_key':status===403?'permission_denied':status===404?'model_not_found':status===429?'provider_quota':status===400?'model_or_request_rejected':status?'provider_error':'network_error';
+    const message=({invalid_api_key:'Gemini từ chối API key. Kiểm tra key đã đúng, còn hoạt động và thuộc Gemini API.',permission_denied:'API key đã nhận nhưng tài khoản hoặc dự án không có quyền gọi Gemini.',model_not_found:'API key được nhận nhưng Gemini không tìm thấy model này. Kiểm tra GEMINI_MODEL.',provider_quota:'Gemini đã giới hạn lượt hoặc quota của key/dự án đã hết.',model_or_request_rejected:'Gemini từ chối yêu cầu. Kiểm tra GEMINI_MODEL và khả năng hỗ trợ OpenAI-compatible Chat Completions.',provider_error:'Gemini trả lỗi máy chủ. Thử lại sau.',network_error:'Backend Render không kết nối được tới Gemini.'})[error];
+    console.error('Gemini connection check failed',{status:status||null,code:typeof e?.code==='string'?e.code:null});
+    return {...result,ok:false,error,status:status||null,message};
+  }
+}
+
 export async function tutorReply({userId,mode,prompt}){
-  if(!config.AI_ENABLED || !client) return {status:503,body:{error:'ai_not_configured',message:'AI Tutor chưa được bật hoặc chưa được cấu hình ở máy chủ.'}};
+  if(!config.AI_ENABLED) return {status:503,body:{error:'ai_disabled',message:'AI Tutor đang tắt ở máy chủ. Admin cần đặt AI_ENABLED=true sau khi hoàn tất rà soát quyền riêng tư.'}};
+  if(!client) return {status:503,body:{error:'ai_provider_key_missing',provider:config.AI_PROVIDER,keyName:useGemini?'GEMINI_API_KEY':'OPENAI_API_KEY',message:`Máy chủ chưa có ${useGemini?'GEMINI_API_KEY':'OPENAI_API_KEY'} cho nhà cung cấp đang chọn.`}};
   if(containsContactInfo(prompt)) return {status:400,body:{error:'contact_info_not_allowed',message:'Hãy xóa email hoặc số điện thoại rồi thử lại.'}};
 
   // OpenAI moderation is provider-specific; Gemini uses its built-in safety filters.

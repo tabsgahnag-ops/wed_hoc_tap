@@ -10,7 +10,7 @@ import { config } from './config.js';
 import { pool, audit } from './db.js';
 import { COOKIE_NAME, cookieOptions, originGuard } from './security.js';
 import { createSession, hashPassword, publicUser, requireAuth, requireRole, requireVerified, verifyPassword } from './auth.js';
-import { tutorReply } from './ai.js';
+import { testAIConnection, tutorReply } from './ai.js';
 import { calculateAge, hashInvitationCode, registrationState } from './account-verification.js';
 const app = express();
 const publicDir=resolve(dirname(fileURLToPath(import.meta.url)),'../public');
@@ -45,10 +45,12 @@ const registerSchema = z.object({
 const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).max(128) }).strict();
 app.get('/api/v1/health', async (_req,res) => { try { await pool.query('SELECT 1'); res.json({ status:'ok', database:'ok' }); } catch { res.status(503).json({ status:'unavailable' }); } });
 const aiLimit=rateLimit({windowMs:60_000,limit:8,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'too_many_ai_requests'}});
+const aiConnectionLimit=rateLimit({windowMs:60*60_000,limit:3,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'too_many_ai_connection_checks'}});
 const aiInput=z.object({mode:z.enum(['vocabulary','grammar','writing','conversation','quiz']),prompt:z.string().trim().min(1).max(3000)}).strict();
 app.post('/api/v1/ai/tutor',requireAuth,requireVerified,aiLimit,async(req,res,next)=>{
   try {const input=aiInput.parse(req.body);const result=await tutorReply({userId:req.user.id,...input});res.status(result.status).json(result.body)}catch(e){next(e)}
 });
+app.post('/api/v1/admin/ai-connection-check',requireAuth,requireRole('SUPER_ADMIN','ADMIN'),aiConnectionLimit,async(_req,res)=>res.json(await testAIConnection()));
 app.post('/api/v1/auth/register', registerLimit, async (req,res,next) => {
   try {
     if (!config.ALLOW_PUBLIC_REGISTRATION) return res.status(403).json({ error:'registration_disabled' });
