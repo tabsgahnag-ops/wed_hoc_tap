@@ -1,18 +1,20 @@
 {
-  "name": "thien-bao-vocab-pro-3-backend",
-  "version": "3.0.0",
+  "name": "thien-bao-vocab-pro-4-backend",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "start": "node src/migrate-admin-content.js && node src/server.js",
+    "start": "node src/migrate-admin-content.js && node src/migrate-accounts.js && node src/server.js",
     "migrate": "node src/migrate.js",
     "bootstrap:admin": "node src/bootstrap-admin.js",
     "migrate:vocabulary": "node src/migrate-vocabulary.js",
     "migrate:ai": "node src/migrate-ai.js",
-    "migrate:admin-content": "node src/migrate-admin-content.js"
+    "migrate:admin-content": "node src/migrate-admin-content.js",
+    "migrate:accounts": "node src/migrate-accounts.js",
+    "test": "node --test"
   },
   "dependencies": {
     "argon2": "^0.44.0",

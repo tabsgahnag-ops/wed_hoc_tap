@@ -1,7 +1,7 @@
 import argon2 from 'argon2';
 import { pool } from './db.js';
 import { COOKIE_NAME, cookieOptions, hashToken, newToken, SESSION_DAYS } from './security.js';
-const selectUser = 'id,email,display_name AS "displayName",role,is_locked AS "isLocked",created_at AS "createdAt"';
+const selectUser = 'id,email,display_name AS "displayName",role,is_locked AS "isLocked",created_at AS "createdAt",birth_date AS "birthDate",school_name AS "schoolName",grade_level AS "gradeLevel",guardian_email AS "guardianEmail",teacher_subject AS "teacherSubject",requested_role AS "requestedRole",verification_status AS "verificationStatus",verification_method AS "verificationMethod",verified_at AS "verifiedAt"';
 export async function createSession(userId, req, res) {
   const token = newToken();
   await pool.query(`INSERT INTO user_session(user_id,token_hash,expires_at,user_agent) VALUES($1,$2,now()+($3 * interval '1 day'),$4)`, [userId, hashToken(token), SESSION_DAYS, (req.get('user-agent') || '').slice(0,300)]);
@@ -18,6 +18,10 @@ export async function requireAuth(req, res, next) {
 }
 export function requireRole(...roles) {
   return (req, res, next) => roles.includes(req.user?.role) ? next() : res.status(403).json({ error: 'permission_denied' });
+}
+export function requireVerified(req, res, next) {
+  if (req.user?.verificationStatus !== 'VERIFIED') return res.status(403).json({ error: 'account_verification_pending', verificationStatus: req.user?.verificationStatus });
+  next();
 }
 export async function verifyPassword(password, encodedHash) {
   try { return await argon2.verify(encodedHash, password, { type: argon2.argon2id }); } catch { return false; }

@@ -1,4 +1,5 @@
 import express from 'express';
+import { randomBytes } from 'node:crypto';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
@@ -8,8 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
 import { pool, audit } from './db.js';
 import { COOKIE_NAME, cookieOptions, originGuard } from './security.js';
-import { createSession, hashPassword, publicUser, requireAuth, requireRole, verifyPassword } from './auth.js';
+import { createSession, hashPassword, publicUser, requireAuth, requireRole, requireVerified, verifyPassword } from './auth.js';
 import { tutorReply } from './ai.js';
+import { calculateAge, hashInvitationCode, registrationState } from './account-verification.js';
 const app = express();
 const publicDir=resolve(dirname(fileURLToPath(import.meta.url)),'../public');
 if (config.TRUST_PROXY !== '0') app.set('trust proxy', Number(config.TRUST_PROXY));
@@ -25,12 +27,26 @@ const loginLimit = rateLimit({ windowMs: 15*60_000, limit: 10, standardHeaders: 
 const registerLimit = rateLimit({ windowMs: 60*60_000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false, message: { error: 'too_many_attempts' } });
 const emailSchema = z.string().trim().email().max(254).transform(x => x.toLowerCase());
 const passSchema = z.string().min(12).max(128);
-const registerSchema = z.object({ email: emailSchema, password: passSchema, displayName: z.string().trim().min(1).max(80) }).strict();
+const registerSchema = z.object({
+  accountType: z.enum(['STUDENT','TEACHER']), email: emailSchema, password: passSchema,
+  displayName: z.string().trim().min(1).max(80), birthDate: z.string().date(),
+  schoolName: z.string().trim().min(1).max(160), gradeLevel: z.string().trim().max(40).optional().default(''),
+  guardianEmail: emailSchema.optional(), guardianConsent: z.boolean().optional().default(false),
+  teacherSubject: z.string().trim().max(100).optional().default(''), invitationCode: z.string().trim().min(8).max(100).optional()
+}).strict().superRefine((v,ctx)=>{
+  const age=calculateAge(v.birthDate);
+  if(age===null)ctx.addIssue({code:'custom',path:['birthDate'],message:'invalid_birth_date'});
+  if(v.accountType==='STUDENT'&&age<18&&(!v.guardianEmail||!v.guardianConsent))ctx.addIssue({code:'custom',path:['guardianConsent'],message:'guardian_consent_required'});
+  if(v.accountType==='TEACHER'&&age!==null&&age<18)ctx.addIssue({code:'custom',path:['birthDate'],message:'teacher_must_be_adult'});
+  if(v.accountType==='TEACHER'&&!v.invitationCode)ctx.addIssue({code:'custom',path:['invitationCode'],message:'teacher_invitation_required'});
+  if(v.accountType==='STUDENT'&&!v.gradeLevel)ctx.addIssue({code:'custom',path:['gradeLevel'],message:'grade_required'});
+  if(v.accountType==='TEACHER'&&!v.teacherSubject)ctx.addIssue({code:'custom',path:['teacherSubject'],message:'subject_required'});
+});
 const loginSchema = z.object({ email: emailSchema, password: z.string().min(1).max(128) }).strict();
 app.get('/api/v1/health', async (_req,res) => { try { await pool.query('SELECT 1'); res.json({ status:'ok', database:'ok' }); } catch { res.status(503).json({ status:'unavailable' }); } });
 const aiLimit=rateLimit({windowMs:60_000,limit:8,standardHeaders:'draft-8',legacyHeaders:false,message:{error:'too_many_ai_requests'}});
 const aiInput=z.object({mode:z.enum(['vocabulary','grammar','writing','conversation','quiz']),prompt:z.string().trim().min(1).max(3000)}).strict();
-app.post('/api/v1/ai/tutor',requireAuth,aiLimit,async(req,res,next)=>{
+app.post('/api/v1/ai/tutor',requireAuth,requireVerified,aiLimit,async(req,res,next)=>{
   try {const input=aiInput.parse(req.body);const result=await tutorReply({userId:req.user.id,...input});res.status(result.status).json(result.body)}catch(e){next(e)}
 });
 app.post('/api/v1/auth/register', registerLimit, async (req,res,next) => {
@@ -38,9 +54,26 @@ app.post('/api/v1/auth/register', registerLimit, async (req,res,next) => {
     if (!config.ALLOW_PUBLIC_REGISTRATION) return res.status(403).json({ error:'registration_disabled' });
     const input = registerSchema.parse(req.body);
     const hash = await hashPassword(input.password);
-    const result = await pool.query("INSERT INTO app_user(email,display_name,password_hash,role) VALUES($1,$2,$3,'STUDENT') RETURNING id", [input.email,input.displayName,hash]);
-    await createSession(result.rows[0].id,req,res);
-    res.status(201).json({ user: await publicUser(result.rows[0].id) });
+    const client=await pool.connect();
+    try {
+      await client.query('BEGIN');
+      let invitationId=null;
+      if(input.accountType==='TEACHER'){
+        const codeHash=hashInvitationCode(input.invitationCode);
+        const invitation=await client.query('SELECT id FROM teacher_invitation WHERE code_hash=$1 AND redeemed_at IS NULL AND revoked_at IS NULL AND expires_at>now() FOR UPDATE',[codeHash]);
+        if(!invitation.rowCount){await client.query('ROLLBACK');return res.status(400).json({error:'invalid_teacher_invitation'})}
+        invitationId=invitation.rows[0].id;
+      }
+      const state=registrationState(input.accountType,input.birthDate);
+      const minor=state.verificationStatus==='PENDING_GUARDIAN';
+      const result=await client.query(`INSERT INTO app_user(email,display_name,password_hash,role,birth_date,school_name,grade_level,guardian_email,teacher_subject,requested_role,verification_status,verification_method,verified_at)
+        VALUES($1,$2,$3,'STUDENT',$4,$5,$6,$7,$8,$9,$10,$11,CASE WHEN $10='VERIFIED' THEN now() ELSE NULL END) RETURNING id`,
+        [input.email,input.displayName,hash,input.birthDate,input.schoolName,input.accountType==='STUDENT'?input.gradeLevel:null,minor?input.guardianEmail:null,input.accountType==='TEACHER'?input.teacherSubject:null,state.requestedRole,state.verificationStatus,state.verificationMethod]);
+      if(invitationId)await client.query('UPDATE teacher_invitation SET redeemed_by=$1,redeemed_at=now() WHERE id=$2',[result.rows[0].id,invitationId]);
+      await client.query('COMMIT');
+      await createSession(result.rows[0].id,req,res);
+      res.status(201).json({user:await publicUser(result.rows[0].id)});
+    } catch(e) { await client.query('ROLLBACK').catch(()=>{}); throw e; } finally { client.release(); }
   } catch(e) { if (e.code === '23505') return res.status(409).json({ error:'account_already_exists' }); next(e); }
 });
 app.post('/api/v1/auth/login', loginLimit, async (req,res,next) => {
@@ -53,7 +86,9 @@ app.post('/api/v1/auth/login', loginLimit, async (req,res,next) => {
     res.json({ user: await publicUser(r.rows[0].id) });
   } catch(e) { next(e); }
 });
-app.get('/api/v1/auth/me', requireAuth, (req,res) => res.json({ user: { id:req.user.id,email:req.user.email,displayName:req.user.displayName,role:req.user.role,createdAt:req.user.createdAt } }));
+app.get('/api/v1/auth/me', requireAuth, (req,res) => res.json({ user: req.user }));
+app.patch('/api/v1/auth/profile',requireAuth,async(req,res,next)=>{try{const p=z.object({displayName:z.string().trim().min(1).max(80),schoolName:z.string().trim().min(1).max(160),gradeLevel:z.string().trim().max(40).optional(),teacherSubject:z.string().trim().max(100).optional()}).strict().parse(req.body);const r=await pool.query('UPDATE app_user SET display_name=$1,school_name=$2,grade_level=CASE WHEN requested_role=\'STUDENT\' THEN $3 ELSE grade_level END,teacher_subject=CASE WHEN requested_role=\'TEACHER\' THEN $4 ELSE teacher_subject END,updated_at=now() WHERE id=$5 RETURNING id',[p.displayName,p.schoolName,p.gradeLevel||null,p.teacherSubject||null,req.user.id]);await audit(req.user.id,'account.profile_updated',req.user.id);res.json({user:await publicUser(r.rows[0].id)})}catch(e){next(e)}});
+app.delete('/api/v1/auth/account',requireAuth,async(req,res,next)=>{const client=await pool.connect();try{const {password}=z.object({password:z.string().min(1).max(128)}).strict().parse(req.body);const stored=await client.query('SELECT password_hash,role FROM app_user WHERE id=$1',[req.user.id]);if(!stored.rowCount||!(await verifyPassword(password,stored.rows[0].password_hash)))return res.status(401).json({error:'invalid_credentials'});if(['ADMIN','SUPER_ADMIN','EDITOR'].includes(stored.rows[0].role))return res.status(409).json({error:'admin_account_deletion_requires_owner'});await client.query('BEGIN');await audit(req.user.id,'account.deleted',req.user.id,{},client);await client.query('DELETE FROM app_user WHERE id=$1',[req.user.id]);await client.query('COMMIT');res.clearCookie(COOKIE_NAME,{...cookieOptions,maxAge:undefined});res.sendStatus(204)}catch(e){await client.query('ROLLBACK').catch(()=>{});next(e)}finally{client.release()}});
 app.post('/api/v1/auth/logout', requireAuth, async (req,res,next) => {
   try { await pool.query('UPDATE user_session SET revoked_at=now() WHERE id=$1',[req.user.sessionId]); res.clearCookie(COOKIE_NAME,{...cookieOptions,maxAge:undefined}); res.sendStatus(204); } catch(e) { next(e); }
 });
@@ -84,14 +119,14 @@ app.get('/api/v1/admin/users', requireAuth, requireRole('SUPER_ADMIN','ADMIN'), 
   try {
     const q=z.object({limit:z.coerce.number().int().min(1).max(100).default(50),offset:z.coerce.number().int().min(0).default(0),search:z.string().trim().max(100).optional()}).parse(req.query);
     const term=q.search||null;
-    const r=await pool.query(`SELECT id,email,display_name AS "displayName",role,is_locked AS "isLocked",created_at AS "createdAt" FROM app_user WHERE ($1::text IS NULL OR position(lower($1) in lower(email))>0 OR position(lower($1) in lower(display_name))>0) ORDER BY created_at DESC LIMIT $2 OFFSET $3`,[term,q.limit,q.offset]);
+    const r=await pool.query(`SELECT id,email,display_name AS "displayName",role,is_locked AS "isLocked",created_at AS "createdAt",school_name AS "schoolName",grade_level AS "gradeLevel",guardian_email AS "guardianEmail",teacher_subject AS "teacherSubject",requested_role AS "requestedRole",verification_status AS "verificationStatus",verification_method AS "verificationMethod" FROM app_user WHERE ($1::text IS NULL OR position(lower($1) in lower(email))>0 OR position(lower($1) in lower(display_name))>0) ORDER BY CASE WHEN verification_status LIKE 'PENDING%' THEN 0 ELSE 1 END,created_at DESC LIMIT $2 OFFSET $3`,[term,q.limit,q.offset]);
     res.json({users:r.rows,limit:q.limit,offset:q.offset});
   } catch(e){next(e)}
 });
 app.patch('/api/v1/admin/users/:id/role', requireAuth, requireRole('SUPER_ADMIN'), async (req,res,next) => {
   const client=await pool.connect();
   try {
-    const {role}=z.object({role:z.enum(['SUPER_ADMIN','ADMIN','EDITOR','TEACHER','STUDENT'])}).strict().parse(req.body);
+    const {role}=z.object({role:z.enum(['SUPER_ADMIN','ADMIN','EDITOR','STUDENT'])}).strict().parse(req.body);
     if(req.params.id===req.user.id&&role!=='SUPER_ADMIN')return res.status(409).json({error:'cannot_demote_self'});
     await client.query('BEGIN');
     await client.query('LOCK TABLE app_user IN SHARE ROW EXCLUSIVE MODE');
@@ -107,6 +142,8 @@ app.patch('/api/v1/admin/users/:id/role', requireAuth, requireRole('SUPER_ADMIN'
     res.json({user:updated.rows[0]});
   } catch(e){await client.query('ROLLBACK').catch(()=>{});next(e)} finally{client.release()}
 });
+app.post('/api/v1/admin/teacher-invitations',requireAuth,requireRole('SUPER_ADMIN','ADMIN'),async(req,res,next)=>{try{const {expiresInDays}=z.object({expiresInDays:z.number().int().min(1).max(30).default(7)}).strict().parse(req.body);const code=randomBytes(24).toString('base64url');await pool.query('INSERT INTO teacher_invitation(code_hash,created_by,expires_at) VALUES($1,$2,now()+($3 * interval \'1 day\'))',[hashInvitationCode(code),req.user.id,expiresInDays]);await audit(req.user.id,'teacher.invitation_created',null,{expiresInDays});res.status(201).json({code,expiresInDays,note:'Mã chỉ hiển thị lần này. Chia sẻ riêng cho giáo viên được mời.'})}catch(e){next(e)}});
+app.post('/api/v1/admin/users/:id/verification',requireAuth,requireRole('SUPER_ADMIN','ADMIN'),async(req,res,next)=>{const client=await pool.connect();try{const input=z.object({decision:z.enum(['APPROVE','REJECT']),method:z.enum(['PARENT_CONFIRMED','SCHOOL_CONFIRMED','ADMIN_REVIEW'])}).strict().parse(req.body);await client.query('BEGIN');const found=await client.query('SELECT requested_role,verification_status FROM app_user WHERE id=$1 FOR UPDATE',[req.params.id]);if(!found.rowCount){await client.query('ROLLBACK');return res.sendStatus(404)}const u=found.rows[0];if(!['PENDING_GUARDIAN','PENDING_ADMIN'].includes(u.verification_status)){await client.query('ROLLBACK');return res.status(409).json({error:'account_not_pending'})}if(input.decision==='APPROVE'&&((u.verification_status==='PENDING_GUARDIAN'&&!['PARENT_CONFIRMED','SCHOOL_CONFIRMED'].includes(input.method))||(u.verification_status==='PENDING_ADMIN'&&input.method!=='ADMIN_REVIEW'))){await client.query('ROLLBACK');return res.status(400).json({error:'verification_method_mismatch'})}const role=input.decision==='APPROVE'&&u.requested_role==='TEACHER'?'TEACHER':'STUDENT';const status=input.decision==='APPROVE'?'VERIFIED':'REJECTED';await client.query('UPDATE app_user SET role=$1,verification_status=$2,verification_method=$3,verified_at=CASE WHEN $2=\'VERIFIED\' THEN now() ELSE NULL END,updated_at=now() WHERE id=$4',[role,status,input.method,req.params.id]);await audit(req.user.id,input.decision==='APPROVE'?'user.verification_approved':'user.verification_rejected',req.params.id,{requestedRole:u.requested_role,method:input.method},client);await client.query('COMMIT');res.json({user:await publicUser(req.params.id)})}catch(e){await client.query('ROLLBACK').catch(()=>{});next(e)}finally{client.release()}});
 app.patch('/api/v1/admin/users/:id/lock', requireAuth, requireRole('SUPER_ADMIN','ADMIN'), async (req,res,next) => {
   const client=await pool.connect();
   try {
