@@ -20,6 +20,21 @@ const modeGuidance={
 };
 const tutorInstructions='You are a careful English tutor for a learning app used by teenagers. Keep content age-appropriate, kind, and focused on English learning. Do not ask for or repeat personal details (full name, address, school, phone, passwords, or private contact information). Do not claim certainty when unsure; say what needs checking. Do not make medical, legal, or other high-stakes judgments. If a user appears in immediate danger, respond briefly and encourage them to contact a trusted adult or local emergency support. Reply in Vietnamese when requested; otherwise use clear, simple English with Vietnamese explanations when helpful. Pronunciation cannot be assessed from text.';
 const containsContactInfo=text=>/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(text)||/\+?\d[\d .()\-]{7,}\d/.test(text);
+function classifyProviderFailure(e){
+  const status=Number(e?.status)||0,body=e?.error;
+  const details=Array.isArray(body?.details)?body.details.flatMap(x=>[x?.reason,x?.description,x?.metadata?.reason]):[];
+  const text=[e?.code,e?.type,e?.message,body?.code,body?.status,body?.message,...details].filter(x=>typeof x==='string'||typeof x==='number').join(' ').toLowerCase();
+  let error='provider_error';
+  if(/api[_ ]key[_ ]invalid|api key not valid|invalid api key|missing or invalid authorization|authentication credential/.test(text))error='invalid_api_key';
+  else if(status===403||/permission_denied|permission denied|service blocked/.test(text))error='permission_denied';
+  else if(status===404||/model.*(not found|unsupported|not supported)|unknown model/.test(text))error='model_not_found';
+  else if(status===429||/resource_exhausted|rate.?limit|quota/.test(text))error='provider_quota';
+  else if(status===400||/invalid_argument|unsupported parameter|unknown name|invalid json/.test(text))error='invalid_request';
+  else if(!status)error='network_error';
+  const message=({invalid_api_key:'Gemini từ chối API key. Kiểm tra khóa lấy từ Google AI Studio; không dùng khóa OpenAI.',permission_denied:'Gemini nhận yêu cầu nhưng khóa hoặc dự án chưa được cấp quyền gọi API.',model_not_found:'Gemini không nhận model đã cấu hình. Kiểm tra GEMINI_MODEL.',provider_quota:'Gemini đang giới hạn lượt hoặc quota dự án đã hết.',invalid_request:'Gemini trả lỗi 400 cho yêu cầu. Kiểm tra model và cấu hình API.',provider_error:'Gemini trả lỗi máy chủ. Thử lại sau.',network_error:'Backend Render không kết nối được tới Gemini.'})[error];
+  const code=typeof e?.code==='string'&&/^[A-Za-z0-9_.-]{1,80}$/.test(e.code)?e.code:null;
+  return {error,status:status||null,code,message};
+}
 
 export async function testAIConnection(){
   const provider=config.AI_PROVIDER,model=provider==='gemini'?config.GEMINI_MODEL:config.OPENAI_MODEL;
@@ -32,11 +47,9 @@ export async function testAIConnection(){
     if(!response.choices?.[0]?.message?.content?.trim())return {...result,ok:false,error:'empty_response',message:'Gemini nhận yêu cầu nhưng không trả nội dung.'};
     return {...result,ok:true,message:'Đã nhận phản hồi thật từ Gemini.'};
   }catch(e){
-    const status=Number(e?.status)||0;
-    const error=status===401?'invalid_api_key':status===403?'permission_denied':status===404?'model_not_found':status===429?'provider_quota':status===400?'model_or_request_rejected':status?'provider_error':'network_error';
-    const message=({invalid_api_key:'Gemini từ chối API key. Kiểm tra key đã đúng, còn hoạt động và thuộc Gemini API.',permission_denied:'API key đã nhận nhưng tài khoản hoặc dự án không có quyền gọi Gemini.',model_not_found:'API key được nhận nhưng Gemini không tìm thấy model này. Kiểm tra GEMINI_MODEL.',provider_quota:'Gemini đã giới hạn lượt hoặc quota của key/dự án đã hết.',model_or_request_rejected:'Gemini từ chối yêu cầu. Kiểm tra GEMINI_MODEL và khả năng hỗ trợ OpenAI-compatible Chat Completions.',provider_error:'Gemini trả lỗi máy chủ. Thử lại sau.',network_error:'Backend Render không kết nối được tới Gemini.'})[error];
-    console.error('Gemini connection check failed',{status:status||null,code:typeof e?.code==='string'?e.code:null});
-    return {...result,ok:false,error,status:status||null,message};
+    const failure=classifyProviderFailure(e);
+    console.error('Gemini connection check failed',{status:failure.status,code:failure.code,category:failure.error});
+    return {...result,ok:false,...failure};
   }
 }
 
@@ -109,7 +122,8 @@ export async function tutorReply({userId,mode,prompt}){
     const usage=await pool.query('SELECT request_count FROM ai_daily_usage WHERE user_id=$1 AND usage_day=$2',[userId,utcDay]);
     return {status:200,body:{reply,quota:{limit:config.AI_DAILY_LIMIT,used:usage.rows[0]?.request_count??1,remaining:Math.max(0,config.AI_DAILY_LIMIT-(usage.rows[0]?.request_count??1))}}};
   } catch(e) {
-    console.error('AI Tutor request failed',e?.status||'upstream_error');
-    return {status:502,body:{error:'ai_temporarily_unavailable',message:'AI đang bận hoặc chưa thể phản hồi. Lượt dùng hôm nay vẫn được tính.'}};
+    const failure=classifyProviderFailure(e);
+    console.error('AI Tutor request failed',{provider:config.AI_PROVIDER,status:failure.status,code:failure.code,category:failure.error});
+    return {status:502,body:{error:'ai_provider_request_failed',provider:config.AI_PROVIDER,providerError:failure.error,message:failure.message+' Lượt dùng hôm nay vẫn được tính.'}};
   }
 }
